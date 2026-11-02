@@ -3,6 +3,7 @@
 #include "AI/NavGrid.h"
 #include "Components/DeathVolumeComponent.h"
 #include "Components/NestComponent.h"
+#include "Entity/HealthStore.h"
 #include "Objects/EnemyObject.h"
 #include "World/Ground.h"
 
@@ -28,10 +29,12 @@ namespace
 	}
 }
 
-void EnemyManager_c::Init(Space_c& InSpace, const NavGrid_c& InGrid)
+void EnemyManager_c::Init(Space_c& InSpace, const NavGrid_c& InGrid, EntityRegistry_c& InEntities, HealthStore_c& InHealth)
 {
 	Space = &InSpace;
 	Grid = &InGrid;
+	Entities = &InEntities;
+	Health = &InHealth;
 
 	std::vector<NestComponent_c*> NestComponents;
 	Space->GetComponentsOfType(NestComponents);
@@ -52,10 +55,12 @@ void EnemyManager_c::Init(Space_c& InSpace, const NavGrid_c& InGrid)
 
 void EnemyManager_c::Shutdown()
 {
-	if (Space)
+	if (Space && Entities && Health)
 	{
 		for (Enemy_s& Enemy : Enemies)
 		{
+			Health->Remove(Enemy.Entity);
+			Entities->Destroy(Enemy.Entity);
 			Space->DestroyObject(Enemy.Object.get());
 		}
 	}
@@ -65,7 +70,7 @@ void EnemyManager_c::Shutdown()
 
 void EnemyManager_c::Update(float Delta)
 {
-	if (!Space || !Grid)
+	if (!Space || !Grid || !Entities || !Health)
 		return;
 
 	RefreshVolumes(Delta);
@@ -99,22 +104,31 @@ void EnemyManager_c::Update(float Delta)
 		CorrectOverlaps();
 	}
 
+	// Health is checked first, so an enemy shot dead on the frame it reaches a volume counts as a kill
 	DeadIndices.clear();
 	for (size_t Index = 0; Index < Enemies.size(); ++Index)
 	{
-		if (GetTouchedVolume(Enemies[Index]) >= 0)
+		if (Health->Get(Enemies[Index].Entity) <= 0.0f)
 		{
 			DeadIndices.push_back(Index);
+			++KilledCount;
+		}
+		else if (GetTouchedVolume(Enemies[Index]) >= 0)
+		{
+			DeadIndices.push_back(Index);
+			++BreachCount;
 		}
 	}
 
 	// Descending, so each swap brings down an enemy that has already been checked
 	for (auto It = DeadIndices.rbegin(); It != DeadIndices.rend(); ++It)
 	{
-		Space->DestroyObject(Enemies[*It].Object.get());
-		Enemies[*It] = std::move(Enemies.back());
+		Enemy_s& Enemy = Enemies[*It];
+		Health->Remove(Enemy.Entity);
+		Entities->Destroy(Enemy.Entity);
+		Space->DestroyObject(Enemy.Object.get());
+		Enemy = std::move(Enemies.back());
 		Enemies.pop_back();
-		++DiedCount;
 	}
 
 	for (Enemy_s& Enemy : Enemies)
@@ -183,6 +197,8 @@ void EnemyManager_c::SpawnEnemy()
 
 	// No target yet, so the path queue picks it up as the most urgent
 	Enemy_s Enemy;
+	Enemy.Entity = Entities->Create();
+	Health->Add(Enemy.Entity, EnemyMaxHealth);
 	Enemy.Position = float3(Position.x, 0.0f, Position.z);
 	Enemy.Object = Space->CreateObject<EnemyObject_c>();
 	Enemy.Object->SetScale(EnemyRadius);

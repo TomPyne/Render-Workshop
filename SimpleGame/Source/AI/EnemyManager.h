@@ -2,6 +2,7 @@
 
 #include "AI/NavPathfinder.h"
 #include "AI/SpatialHash.h"
+#include "Entity/EntityRegistry.h"
 
 #include <SurfMath.h>
 
@@ -11,6 +12,7 @@
 
 class DeathVolumeComponent_c;
 class EnemyObject_c;
+class HealthStore_c;
 class NavGrid_c;
 class NestComponent_c;
 class Space_c;
@@ -19,19 +21,23 @@ class Space_c;
 class EnemyManager_c
 {
 public:
-	void Init(Space_c& InSpace, const NavGrid_c& InGrid);
+	void Init(Space_c& InSpace, const NavGrid_c& InGrid, EntityRegistry_c& InEntities, HealthStore_c& InHealth);
 	void Update(float Delta);
 	void Shutdown();
 
 	int GetLiveCount() const { return static_cast<int>(Enemies.size()); }
 	int GetSpawnedCount() const { return SpawnedCount; }
-	int GetDiedCount() const { return DiedCount; }
+	int GetKilledCount() const { return KilledCount; }
+	int GetBreachCount() const { return BreachCount; }
 	int GetQueueLength() const { return QueueLength; }
+
+	EntityHandle_s GetEntity(size_t Index) const { return Enemies[Index].Entity; }
 
 	float SpawnInterval = 0.5f;
 	int SpawnsPerTick = 3;
 	int MaxLiveEnemies = 100;
 
+	float EnemyMaxHealth = 30.0f;
 	float EnemyRadius = 0.5f;
 	float EnemySpeed = 6.0f;
 	float DirectSteerRange = 10.0f;
@@ -56,6 +62,7 @@ public:
 private:
 	struct Enemy_s
 	{
+		EntityHandle_s Entity;
 		float3 Position;
 		std::vector<float3> Path;
 		size_t PathCursor = 0;
@@ -106,6 +113,8 @@ private:
 
 	Space_c* Space = nullptr;
 	const NavGrid_c* Grid = nullptr;
+	EntityRegistry_c* Entities = nullptr;
+	HealthStore_c* Health = nullptr;
 	NavPathfinder_c Pathfinder;
 
 	std::vector<std::weak_ptr<NestComponent_c>> Nests;
@@ -127,5 +136,6 @@ private:
 	float SpawnTimer = 0.0f;
 	size_t NextNest = 0;
 	int SpawnedCount = 0;
-	int DiedCount = 0;
+	int KilledCount = 0;
+	int BreachCount = 0;
 };

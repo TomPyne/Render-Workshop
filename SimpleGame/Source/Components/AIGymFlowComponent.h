@@ -3,6 +3,8 @@
 #include "AI/EnemyManager.h"
 #include "AI/NavGrid.h"
 #include "Components/GameFlowComponent.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/HealthStore.h"
 
 // Runs the AI gym: spawns enemies from nests and sends them to death volumes
 class AIGymFlowComponent_c : public GameFlowComponent_c
@@ -16,6 +18,8 @@ class AIGymFlowComponent_c : public GameFlowComponent_c
 	// End ObjectComponent_c
 
 protected:
+	EntityRegistry_c Entities;
+	HealthStore_c Health;
 	NavGrid_c NavGrid;
 	EnemyManager_c EnemyManager;
 };

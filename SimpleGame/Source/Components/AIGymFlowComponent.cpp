@@ -14,7 +14,7 @@ void AIGymFlowComponent_c::OnCreate()
 		return;
 
 	NavGrid.Build(*Space);
-	EnemyManager.Init(*Space, NavGrid);
+	EnemyManager.Init(*Space, NavGrid, Entities, Health);
 }
 
 void AIGymFlowComponent_c::Update(float Delta)
@@ -30,6 +30,8 @@ void AIGymFlowComponent_c::Update(float Delta)
 void AIGymFlowComponent_c::PreDestroy()
 {
 	EnemyManager.Shutdown();
+	Health.Clear();
+	Entities.Clear();
 
 	Super::PreDestroy();
 }
