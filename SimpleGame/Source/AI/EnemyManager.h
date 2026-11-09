@@ -32,6 +32,7 @@ public:
 	int GetQueueLength() const { return QueueLength; }
 
 	EntityHandle_s GetEntity(size_t Index) const { return Enemies[Index].Entity; }
+	float3 GetPosition(size_t Index) const { return Enemies[Index].Position; }
 
 	float SpawnInterval = 0.5f;
 	int SpawnsPerTick = 3;

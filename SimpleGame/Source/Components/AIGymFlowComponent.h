@@ -2,6 +2,7 @@
 
 #include "AI/EnemyManager.h"
 #include "AI/NavGrid.h"
+#include "AI/ProjectileManager.h"
 #include "Components/GameFlowComponent.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/HealthStore.h"
@@ -22,4 +23,5 @@ protected:
 	HealthStore_c Health;
 	NavGrid_c NavGrid;
 	EnemyManager_c EnemyManager;
+	ProjectileManager_c ProjectileManager;
 };
