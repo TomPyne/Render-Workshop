@@ -50,6 +50,8 @@ add_subdirectory(Game)
 target_include_directories(Render INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/Render")
 add_library(Surf::Render ALIAS Render)
 
+include(CMake/SurfGame.cmake)
+
 if(SURF_BUILD_DEMOS)
 	add_subdirectory(RenderExample)
 	add_subdirectory(RenderExampleImgui)

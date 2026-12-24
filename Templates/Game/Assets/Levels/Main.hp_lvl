@@ -1,0 +1,36 @@
+{
+    "Version": 1,
+    "Objects":
+    [
+        {
+            "Class": "MeshObject",
+            "Name": "GameSphere",
+            "Position": "-15, 0, 0",
+            "Rotation": "0, 0, 0",
+            "Scale": "10, 10, 10",
+            "MeshAssetPath": "%ASSETS%/Meshes/StripeSphere.hp_mdl"
+        },
+        {
+            "Class": "MeshObject",
+            "Name": "EngineSphere",
+            "Position": "15, 0, 0",
+            "Rotation": "0, 0, 0",
+            "Scale": "10, 10, 10",
+            "MeshAssetPath": "Game/Assets/Meshes/Sphere.hp_mdl"
+        },
+        {
+            "Class": "SpatialObject",
+            "Name": "Sun",
+            "Components":
+            [
+                {
+                    "Class": "DirectionalLightComponent",
+                    "Rotation": "40, 30, 0",
+                    "IlluminanceLux": 20000.0,
+                    "Color": "1, 1, 1",
+                    "SoftAngleDegrees": 1.0
+                }
+            ]
+        }
+    ]
+}

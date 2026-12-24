@@ -1,0 +1,11 @@
+{
+    "Version": 1,
+    "SourceFilePath": "Game/Raw/Meshes/Sphere.glb",
+    "SourceFileType": "glb",
+    "Materials":
+    [
+        {
+            "MaterialAssetPath": "%ASSETS%/Materials/Stripe.hp_mtl"
+        }
+    ]
+}
