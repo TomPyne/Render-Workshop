@@ -14,7 +14,7 @@ A minimal game built on Render-Workshop, with its own level, mesh asset and mate
    cmake --preset dx12
    cmake --build --preset dx12-debug
    ```
-   Or open the solution in `build/dx12`.
+   Or run `BuildProject.bat` to do both, or `OpenProject.bat` to open the solution. `CleanProject.bat` deletes `build`.
 
 To work on the engine and game together, build against another checkout with
 `cmake --preset dx12 -DSURF_ENGINE_DIR=D:/Git/Render-Workshop`.
