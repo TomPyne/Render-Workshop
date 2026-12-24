@@ -51,8 +51,6 @@ struct Vector2Component
     template<typename X> requires (!std::is_same_v<X, Vector2Component<double>>)
     Vector2Component(X _xy) : x(static_cast<T>(_xy.x)), y(static_cast<T>(_xy.y)) {}
 
-    constexpr Vector2Component Sign() const noexcept { return Vector2Component(Sign(x), Sign(y)); }
-
     Vector2Component& operator*=(T rhs)
     {
         this->x *= rhs;
@@ -206,8 +204,6 @@ struct Vector3Component
     Vector3Component Swizzle(u32 x, u32 y, u32 z) const noexcept { return Vector3Component{ v[x], v[y], v[z] }; }
 
     constexpr Vector2Component<T> XY() const noexcept { return Vector2Component<T>{ x, y }; }
-
-    constexpr Vector3Component Sign() const noexcept { return Vector3Component(Sign(x), Sign(y), Sign(z)); }
 
     constexpr Vector3Component operator-() const noexcept { return  Vector3Component{ -x, -y, -z }; }
 
@@ -370,8 +366,6 @@ struct Vector4Component
     constexpr Vector4Component(T _xyzw) : x(_xyzw), y(_xyzw), z(_xyzw), w(_xyzw) {}
     constexpr Vector4Component(Vector3Component<T> _f3, T _w = (T)0) : x(_f3.x), y(_f3.y), z(_f3.z), w(_w) {}
     constexpr Vector4Component(T _x, T _y, T _z, T _w) : x(_x), y(_y), z(_z), w(_w) {}
-
-    constexpr Vector4Component Sign() const noexcept { return Vector4Component(Sign(x), Sign(y), Sign(z), Sign(w)); }
 
     constexpr Vector4Component operator-() const noexcept { return  Vector4Component{ -x, -y, -z, -w }; }
 
