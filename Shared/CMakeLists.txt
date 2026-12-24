@@ -67,14 +67,20 @@ endforeach()
 set_source_files_properties(${shader_list} PROPERTIES VS_SETTINGS "ExcludedFromBuild=true")
 
 add_library(Shared ${source_list} ${shader_list})
+add_library(Surf::Shared ALIAS Shared)
 
-set_target_properties(Shared PROPERTIES OUTPUT_NAME_DEBUG Shared_Debug)
+target_link_libraries(Shared
+	PUBLIC
+		Surf::Include
+		Surf::Render
+	PRIVATE
+		Surf::RenderImGui
+)
 
 target_include_directories(Shared
 	PUBLIC
-    "${PROJECT_SOURCE_DIR}/Shared"
-	PRIVATE
-    "${PROJECT_SOURCE_DIR}/RenderImGui/imgui"
-	"${PROJECT_SOURCE_DIR}/Include"
-    "${PROJECT_SOURCE_DIR}/Render"
-	)
+		"${CMAKE_CURRENT_SOURCE_DIR}"
+		"${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+set_target_properties(Shared PROPERTIES OUTPUT_NAME_DEBUG Shared_Debug)

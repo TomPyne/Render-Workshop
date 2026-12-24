@@ -1,6 +1,10 @@
-add_executable(RenderExample ${PROJECT_SOURCE_DIR}/RenderExample/RenderExample.cpp)
+add_executable(RenderExample ${CMAKE_CURRENT_SOURCE_DIR}/RenderExample.cpp)
 
-target_link_libraries(RenderExample Render)
+target_link_libraries(RenderExample
+	PRIVATE
+		Surf::Include
+		Surf::Render
+)
 
 set_render_api_exe_name(RenderExample)
 
@@ -8,9 +12,6 @@ set_target_properties(RenderExample
 						PROPERTIES
 						VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/RenderExample"
 )
-
-target_include_directories(RenderExample PRIVATE "${PROJECT_SOURCE_DIR}/Include")
-target_include_directories(RenderExample PRIVATE "${PROJECT_SOURCE_DIR}/Render")
 
 set(
 	shader_list

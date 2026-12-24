@@ -1,19 +1,22 @@
 add_library(HalfPipe "${CMAKE_CURRENT_SOURCE_DIR}/Source/Private/HalfPipe.cpp")
+add_library(Surf::HalfPipe ALIAS HalfPipe)
 
-target_link_libraries(HalfPipe Shared)
+target_link_libraries(HalfPipe
+	PUBLIC
+		Surf::Include
+		Surf::Render
+		Surf::Shared
+)
+
+target_include_directories(HalfPipe
+	PUBLIC
+		"${CMAKE_CURRENT_SOURCE_DIR}/.."
+		"${CMAKE_CURRENT_SOURCE_DIR}/Source/Public"
+)
 
 set_target_properties(HalfPipe
 					PROPERTIES
 					OUTPUT_NAME_DEBUG HalfPipe_Debug
-					VS_DEBUGGER_WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/HalfPipe
-)
-
-target_include_directories(HalfPipe
-PRIVATE
-"${PROJECT_SOURCE_DIR}/Include"
-"${PROJECT_SOURCE_DIR}/Render"
-"${PROJECT_SOURCE_DIR}/Shared"
-"${CMAKE_CURRENT_SOURCE_DIR}/Source/Public"
 )
 
 target_sources(HalfPipe
@@ -48,4 +51,3 @@ PRIVATE
 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Private/ModelPipe.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Private/WaveFrontReader.cpp"
 )
-

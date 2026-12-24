@@ -51,14 +51,20 @@ endforeach()
 set_source_files_properties(${shader_list} PROPERTIES VS_SETTINGS "ExcludedFromBuild=true")
 
 add_library(RenderUtils ${source_list} ${shader_list})
+add_library(Surf::RenderUtils ALIAS RenderUtils)
 
-set_target_properties(RenderUtils PROPERTIES OUTPUT_NAME_DEBUG RenderUtils_Debug)
+target_link_libraries(RenderUtils
+	PUBLIC
+		Surf::Include
+		Surf::Render
+		Surf::Shared
+	PRIVATE
+		Surf::RenderImGui
+)
 
 target_include_directories(RenderUtils
-	PRIVATE
-    "${PROJECT_SOURCE_DIR}/RenderImGui/imgui"
-	"${PROJECT_SOURCE_DIR}/Include"
-    "${PROJECT_SOURCE_DIR}/Render"
-    "${PROJECT_SOURCE_DIR}/Shared"
-    "${PROJECT_SOURCE_DIR}"
-	)
+	PUBLIC
+		"${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+set_target_properties(RenderUtils PROPERTIES OUTPUT_NAME_DEBUG RenderUtils_Debug)

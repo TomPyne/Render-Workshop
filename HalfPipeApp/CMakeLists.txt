@@ -1,7 +1,10 @@
 add_executable(HalfPipeApp "${CMAKE_CURRENT_SOURCE_DIR}/Source/Private/HalfPipeApp.cpp")
 
-target_link_libraries(HalfPipeApp HalfPipe)
-target_link_libraries(HalfPipeApp Shared)
+target_link_libraries(HalfPipeApp
+	PRIVATE
+		Surf::HalfPipe
+		Surf::Shared
+)
 
 set_target_properties(HalfPipeApp
 					PROPERTIES
@@ -10,10 +13,6 @@ set_target_properties(HalfPipeApp
 )
 
 target_include_directories(HalfPipeApp
-PRIVATE
-"${PROJECT_SOURCE_DIR}/Include"
-"${PROJECT_SOURCE_DIR}/HalfPipe/Source/Public"
-"${PROJECT_SOURCE_DIR}/Render"
-"${PROJECT_SOURCE_DIR}/Shared"
-"${CMAKE_CURRENT_SOURCE_DIR}/Source/Public"
+	PRIVATE
+		"${CMAKE_CURRENT_SOURCE_DIR}/Source/Public"
 )

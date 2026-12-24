@@ -60,11 +60,10 @@ foreach(source IN LISTS source_list)
 	source_group("${source_path_msvc}" FILES "${source}")
 endforeach()
 
-target_link_libraries(SimpleGame Game)
-target_link_libraries(SimpleGame HalfPipe)
-target_link_libraries(SimpleGame Render)
-target_link_libraries(SimpleGame RenderUtils)
-target_link_libraries(SimpleGame Shared)
+target_link_libraries(SimpleGame
+	PRIVATE
+		Surf::Game
+)
 
 set_render_api_exe_name(SimpleGame)
 
@@ -74,12 +73,6 @@ set_target_properties(SimpleGame
 )
 
 target_include_directories(SimpleGame
-PRIVATE
-"${PROJECT_SOURCE_DIR}"
-"${PROJECT_SOURCE_DIR}/Include"	
-"${PROJECT_SOURCE_DIR}/Render"
-"${PROJECT_SOURCE_DIR}/RenderImGui"
-"${PROJECT_SOURCE_DIR}/Shared"
-"${PROJECT_SOURCE_DIR}/SimpleGame/Source"
-"${PROJECT_SOURCE_DIR}/HalfPipe/Source/Public"
+	PRIVATE
+		"${CMAKE_CURRENT_SOURCE_DIR}/Source"
 )

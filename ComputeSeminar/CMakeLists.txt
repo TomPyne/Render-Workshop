@@ -23,26 +23,21 @@ endforeach()
 # but excluded from the actual VS build step.
 set_source_files_properties(${shader_list} PROPERTIES VS_SETTINGS "ExcludedFromBuild=true")
 
-add_executable(ComputeSeminar ${PROJECT_SOURCE_DIR}/ComputeSeminar/ComputeSeminar.cpp)
+add_executable(ComputeSeminar ${CMAKE_CURRENT_SOURCE_DIR}/ComputeSeminar.cpp)
 
-target_link_libraries(ComputeSeminar Render)
-target_link_libraries(ComputeSeminar RenderImGui)
-target_link_libraries(ComputeSeminar Shared)
+target_link_libraries(ComputeSeminar
+	PRIVATE
+		Surf::Include
+		Surf::Render
+		Surf::RenderImGui
+		Surf::Shared
+)
 
 set_render_api_exe_name(ComputeSeminar)
 
 set_target_properties(ComputeSeminar
 					PROPERTIES
 					VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/ComputeSeminar"
-)
-
-target_include_directories(ComputeSeminar
-	PRIVATE
-	"${PROJECT_SOURCE_DIR}"
-	"${PROJECT_SOURCE_DIR}/Include"
-	"${PROJECT_SOURCE_DIR}/Render"
-	"${PROJECT_SOURCE_DIR}/RenderImgui/imgui"
-	"${PROJECT_SOURCE_DIR}/Shared"
 )
 
 target_sources(ComputeSeminar

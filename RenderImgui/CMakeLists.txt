@@ -17,6 +17,20 @@ set(
 )
 
 add_library(RenderImGui ${source_list})
+add_library(Surf::RenderImGui ALIAS RenderImGui)
+
+target_link_libraries(RenderImGui
+	PUBLIC
+		Surf::Render
+)
+
+target_include_directories(RenderImGui
+	PUBLIC
+		"${CMAKE_CURRENT_SOURCE_DIR}/.."
+		"${CMAKE_CURRENT_SOURCE_DIR}/imgui"
+	PRIVATE
+		"${CMAKE_CURRENT_SOURCE_DIR}/Source/Public"
+)
 
 foreach(source IN LISTS source_list)
     	get_filename_component(source_path "${source}" PATH)
@@ -24,17 +38,6 @@ foreach(source IN LISTS source_list)
     	source_group("${source_path_msvc}" FILES "${source}")
 endforeach()
 
-target_link_libraries(RenderImGui Render)
-
-target_include_directories(RenderImGui
-	PRIVATE
-	"${PROJECT_SOURCE_DIR}"
-	"${PROJECT_SOURCE_DIR}/Render"
-	"Source/Public"
-	"imgui"
-)
-
 set_target_properties(RenderImGui PROPERTIES
 	OUTPUT_NAME_DEBUG "RenderImGui_Debug"
-	VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
 )

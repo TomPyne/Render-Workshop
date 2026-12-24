@@ -162,19 +162,23 @@ endforeach()
 set_source_files_properties(${shader_list} PROPERTIES VS_SETTINGS "ExcludedFromBuild=true")
 
 add_library(Game ${source_list} ${shader_list})
+add_library(Surf::Game ALIAS Game)
 
-target_link_libraries(Game PUBLIC RenderImGui)
-target_link_libraries(Game PRIVATE Shared)
-target_link_libraries(Game PRIVATE HalfPipe)
-
-set_target_properties(Game PROPERTIES OUTPUT_NAME_DEBUG "Game_Debug")
+target_link_libraries(Game
+	PUBLIC
+		Surf::Include
+		Surf::Render
+		Surf::RenderImGui
+		Surf::RenderUtils
+		Surf::Shared
+	PRIVATE
+		Surf::HalfPipe
+)
 
 target_include_directories(Game
 	PUBLIC
-    		"${CMAKE_CURRENT_SOURCE_DIR}/Public"
-	PRIVATE
-    		"${PROJECT_SOURCE_DIR}/RenderImGui/imgui"
-		"${PROJECT_SOURCE_DIR}/Include"
-    		"${PROJECT_SOURCE_DIR}/Render"
-    		"${PROJECT_SOURCE_DIR}"
-	)
+		"${CMAKE_CURRENT_SOURCE_DIR}/Public"
+		"${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+set_target_properties(Game PROPERTIES OUTPUT_NAME_DEBUG "Game_Debug")
