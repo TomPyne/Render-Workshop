@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <memory>
+#include <type_traits>
 
 #ifdef NEAR
 #undef NEAR
@@ -23,6 +24,9 @@ typedef int8_t i8;
 
 constexpr float K_PI = 3.141592654f;
 
+template<typename To, typename From>
+constexpr bool LosesPrecision = std::is_same_v<To, float> && std::is_same_v<From, double>;
+
 template<typename T>
 struct Vector2Component
 {
@@ -40,7 +44,11 @@ struct Vector2Component
     constexpr Vector2Component(T _xy) : x(_xy), y(_xy) {}
     constexpr Vector2Component(T _x, T _y) : x(_x), y(_y) {}
 
-    template<typename X>
+    template<typename V>
+    constexpr explicit(LosesPrecision<T, V>) Vector2Component(const Vector2Component<V>& _other) : x(static_cast<T>(_other.x)), y(static_cast<T>(_other.y)) {}
+
+    // Double vectors are excluded so they can't get past the explicit conversion above
+    template<typename X> requires (!std::is_same_v<X, Vector2Component<double>>)
     Vector2Component(X _xy) : x(static_cast<T>(_xy.x)), y(static_cast<T>(_xy.y)) {}
 
     constexpr Vector2Component Sign() const noexcept { return Vector2Component(Sign(x), Sign(y)); }
@@ -161,6 +169,9 @@ using float2 = Vector2Component<float>;
 using uint2 = Vector2Component<u32>;
 using int2 = Vector2Component<i32>;
 
+static_assert(!std::is_convertible_v<Vector2Component<double>, float2>, "Double to float must be explicit");
+static_assert(std::is_convertible_v<float2, Vector2Component<double>>);
+
 constexpr u32 SwzX = 0;
 constexpr u32 SwzY = 1;
 constexpr u32 SwzZ = 2;
@@ -186,11 +197,11 @@ struct Vector3Component
     template<typename V>
     constexpr Vector3Component(V _x, V _y, V _z) : x(static_cast<T>(_x)), y(static_cast<T>(_y)), z(static_cast<T>(_z)) {}
 
-    template<typename V>
+    template<typename V> requires std::is_constructible_v<T, V>
     constexpr Vector3Component(V _xyz) : x(static_cast<T>(_xyz)), y(static_cast<T>(_xyz)), z(static_cast<T>(_xyz)) {}
 
     template<typename V>
-    constexpr Vector3Component(const Vector3Component<V>& _other) : x(static_cast<T>(_other.x)), y(static_cast<T>(_other.y)), z(static_cast<T>(_other.z)) {}
+    constexpr explicit(LosesPrecision<T, V>) Vector3Component(const Vector3Component<V>& _other) : x(static_cast<T>(_other.x)), y(static_cast<T>(_other.y)), z(static_cast<T>(_other.z)) {}
 
     Vector3Component Swizzle(u32 x, u32 y, u32 z) const noexcept { return Vector3Component{ v[x], v[y], v[z] }; }
 
@@ -333,6 +344,9 @@ inline constexpr bool operator==(Vector3Component<T> lhs, T rhs) noexcept
 
 using float3 = Vector3Component<float>;
 using uint3 = Vector3Component<u32>;
+
+static_assert(!std::is_convertible_v<Vector3Component<double>, float3>, "Double to float must be explicit");
+static_assert(std::is_convertible_v<float3, Vector3Component<double>>);
 
 template<typename T>
 struct Vector4Component
