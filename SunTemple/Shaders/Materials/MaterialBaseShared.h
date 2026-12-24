@@ -28,7 +28,7 @@
 #define USE_CUSTOM_UV2 0
 #endif
 
-#include "../../../Game/Shaders/MeshMaterial.h"
+#include "Game/Shaders/MeshMaterial.h"
 
 struct Interpolants_s
 {

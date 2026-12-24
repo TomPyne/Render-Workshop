@@ -1,6 +1,7 @@
 #include "BloomRenderPass.h"
 #include <Render/Render.h>
 #include <RenderUtils/GPUContext/GPUContext.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 void BloomRenderPass_s::Init(uint32_t InUAVTableSlot, uint32_t InSRVTableSlot, uint32_t InCBVRootSlot, uint32_t InCBVSlot)
 {
@@ -12,15 +13,15 @@ void BloomRenderPass_s::Init(uint32_t InUAVTableSlot, uint32_t InSRVTableSlot, u
 
 	rl::ComputePipelineStateDesc PSODesc = {};
 
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/Bloom/BloomDownsample.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Bloom/BloomDownsample.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"BloomDownsampleCS";
 	BloomDownsamplePSO = rl::CreateComputePipelineState(PSODesc);
 
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/Bloom/BloomUpsample.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Bloom/BloomUpsample.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"BloomUpsampleCS";
 	BloomUpsamplePSO = rl::CreateComputePipelineState(PSODesc);
 
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/Bloom/BloomApply.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Bloom/BloomApply.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"BloomApplyCS";
 	BloomApplyPSO = rl::CreateComputePipelineState(PSODesc);
 

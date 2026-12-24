@@ -69,3 +69,5 @@ target_include_directories(RenderUtils
 )
 
 set_target_properties(RenderUtils PROPERTIES OUTPUT_NAME_DEBUG RenderUtils_Debug)
+
+surf_mount_content(RenderUtils "${CMAKE_CURRENT_SOURCE_DIR}")

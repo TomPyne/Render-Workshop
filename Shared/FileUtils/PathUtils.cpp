@@ -4,6 +4,7 @@
 #include "StringUtils/StringUtils.h"
 
 #include <filesystem>
+#include <vector>
 
 std::wstring GetPathExtension(const wchar_t* Path)
 {
@@ -57,13 +58,53 @@ bool CreateDirectories(const std::wstring& Path)
 	return std::filesystem::create_directories(ParentPath);
 }
 
+// Defined in the generated ContentMounts.cpp
+extern const ContentMount_s GGeneratedContentMounts[];
+extern const size_t GGeneratedContentMountCount;
+
+std::span<const ContentMount_s> GetContentMounts()
+{
+	// Folders that have gone, e.g. when running a packaged build on another machine, fall back to the working directory
+	static const std::vector<ContentMount_s> Mounts = []
+	{
+		std::vector<ContentMount_s> Found;
+		for (size_t MountIt = 0; MountIt < GGeneratedContentMountCount; MountIt++)
+		{
+			std::error_code Error;
+			if (std::filesystem::is_directory(GGeneratedContentMounts[MountIt].Directory, Error))
+			{
+				Found.push_back(GGeneratedContentMounts[MountIt]);
+			}
+		}
+		return Found;
+	}();
+
+	return Mounts;
+}
+
+static std::wstring ResolveContentMount(std::wstring Path)
+{
+	const size_t NameEnd = Path.find_first_of(L"/\\");
+	if (NameEnd == std::wstring::npos)
+		return Path;
+
+	const std::wstring Name = Path.substr(0, NameEnd);
+	for (const ContentMount_s& Mount : GetContentMounts())
+	{
+		if (_wcsicmp(Mount.Name, Name.c_str()) == 0)
+			return Mount.Directory + Path.substr(NameEnd);
+	}
+
+	return Path;
+}
+
 std::wstring Path_s::DefaultProjectName;
 
 Path_s::Path_s(const std::wstring& InPath)
 {
 	if (ENSUREMSG(!DefaultProjectName.empty(), "[Path_s] Default project name is not set, cannot construct path"))
 	{
-		Path = ConstructPathPrefix(PathDirectory_e::Root, DefaultProjectName) + InPath;
+		Path = ResolveContentMount(ConstructPathPrefix(PathDirectory_e::Root, DefaultProjectName) + InPath);
 	}
 }
 
@@ -71,7 +112,7 @@ Path_s::Path_s(PathDirectory_e InDirectory, std::wstring_view InPath)
 {
 	if (ENSUREMSG(!DefaultProjectName.empty(), "[Path_s] Default project name is not set, cannot construct path"))
 	{
-		Path = ConstructPathPrefix(InDirectory, DefaultProjectName) + std::wstring(InPath);
+		Path = ResolveContentMount(ConstructPathPrefix(InDirectory, DefaultProjectName) + std::wstring(InPath));
 	}
 }
 
@@ -79,13 +120,13 @@ Path_s::Path_s(PathDirectory_e InDirectory, std::string_view InPath)
 {
 	if (ENSUREMSG(!DefaultProjectName.empty(), "[Path_s] Default project name is not set, cannot construct path"))
 	{
-		Path = ConstructPathPrefix(InDirectory, DefaultProjectName) + NarrowToWide(InPath);
+		Path = ResolveContentMount(ConstructPathPrefix(InDirectory, DefaultProjectName) + NarrowToWide(InPath));
 	}
 }
 
 Path_s::Path_s(PathDirectory_e InDirectory, const std::wstring& InProject, const std::wstring& InPath)
 {
-	Path = ConstructPathPrefix(InDirectory, InProject) + InPath;
+	Path = ResolveContentMount(ConstructPathPrefix(InDirectory, InProject) + InPath);
 }
 
 Path_s Path_s::FromTokenised(const std::wstring& InPath)

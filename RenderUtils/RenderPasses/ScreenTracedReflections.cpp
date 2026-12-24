@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <Render/Render.h>
 #include <RenderUtils/GPUContext/GPUContext.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 struct STRUniforms_s
 {
@@ -38,11 +39,11 @@ void ScreenTracedReflectionRenderer_s::Init(uint32_t InUAVTableSlot, uint32_t In
 
 	rl::ComputePipelineStateDesc PSODesc = {};
 
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/STReflections/STReflections.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"STReflections/STReflections.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"ScreenSpaceReflectionCS";
 	STRPSO = rl::CreateComputePipelineState(PSODesc);
 
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/STReflections/STReflectionCombine.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"STReflections/STReflectionCombine.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"ScreenSpaceReflectionCombineCS";
 	STRCombinePSO = rl::CreateComputePipelineState(PSODesc);
 

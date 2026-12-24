@@ -3,6 +3,7 @@
 #include "RenderUtils/GPUContext/GPUContext.h"
 
 #include <Render/Render.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 void TonemapRenderer_s::Init(rl::RootSignature_t InRootSignaure, uint32_t InCBVRootSlot, uint32_t InCBVSlot, uint32_t InSRVTableRootSigSlot)
 {
@@ -12,10 +13,10 @@ void TonemapRenderer_s::Init(rl::RootSignature_t InRootSignaure, uint32_t InCBVR
 	std::string CBVSlotDef = "b" + std::to_string(InCBVSlot);
 	rl::ShaderMacro BindingMacro = rl::ShaderMacro("CBV_SLOT", CBVSlotDef.c_str());
 
-	rl::VertexShader_t ScreenPassVS = rl::CreateVertexShader("RenderUtils/Shaders/ScreenPass/ScreenPassVS.hlsl");
-	rl::PixelShader_t NoTonemapPS = rl::CreatePixelShader("RenderUtils/Shaders/Tonemapping/Tonemapping.hlsl", { BindingMacro, { "NOTONEMAPPER" } });
-	rl::PixelShader_t ACESTonemapPS = rl::CreatePixelShader("RenderUtils/Shaders/Tonemapping/Tonemapping.hlsl", { BindingMacro, { "ACESTONEMAPPER" } });
-	rl::PixelShader_t FilmicTonemapPS = rl::CreatePixelShader("RenderUtils/Shaders/Tonemapping/Tonemapping.hlsl", { BindingMacro, { "FILMICTONEMAPPER" } });
+	rl::VertexShader_t ScreenPassVS = rl::CreateVertexShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"ScreenPass/ScreenPassVS.hlsl").ToString().c_str());
+	rl::PixelShader_t NoTonemapPS = rl::CreatePixelShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Tonemapping/Tonemapping.hlsl").ToString().c_str(), { BindingMacro, { "NOTONEMAPPER" } });
+	rl::PixelShader_t ACESTonemapPS = rl::CreatePixelShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Tonemapping/Tonemapping.hlsl").ToString().c_str(), { BindingMacro, { "ACESTONEMAPPER" } });
+	rl::PixelShader_t FilmicTonemapPS = rl::CreatePixelShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Tonemapping/Tonemapping.hlsl").ToString().c_str(), { BindingMacro, { "FILMICTONEMAPPER" } });
 
 	rl::GraphicsPipelineStateDesc PsoDesc = {};
 	PsoDesc.RasterizerDesc(rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::BACK)

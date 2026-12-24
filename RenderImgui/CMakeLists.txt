@@ -31,6 +31,8 @@ add_library(Surf::RenderImGui ALIAS RenderImGui)
 target_link_libraries(RenderImGui
 	PUBLIC
 		Surf::Render
+	PRIVATE
+		Surf::Shared
 )
 
 target_include_directories(RenderImGui
@@ -50,3 +52,5 @@ endforeach()
 set_target_properties(RenderImGui PROPERTIES
 	OUTPUT_NAME_DEBUG "RenderImGui_Debug"
 )
+
+surf_mount_content(RenderImgui "${CMAKE_CURRENT_SOURCE_DIR}")

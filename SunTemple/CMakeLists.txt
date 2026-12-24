@@ -36,3 +36,5 @@ target_include_directories(SunTemple
 	PRIVATE
 		"${CMAKE_CURRENT_SOURCE_DIR}/Source"
 )
+
+surf_mount_content(SunTemple "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <Render/Render.h>
 #include <RenderUtils/GPUContext/GPUContext.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 struct STAOUniforms_s
 {
@@ -43,7 +44,7 @@ void ScreenTracedAmbientOcclusionRenderer_s::Init(uint32_t InUAVTableSlot, uint3
 	rl::ShaderMacros Macros = { { "CBV_SLOT", CBVSlotDef.c_str() } };
 
 	rl::ComputePipelineStateDesc PSODesc = {};
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/STAO/ScreenSpaceTracing.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"STAO/ScreenSpaceTracing.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"ScreenSpaceTracingCS";
 
 	STAOPSO = rl::CreateComputePipelineState(PSODesc);

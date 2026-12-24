@@ -7,7 +7,7 @@ struct MaterialUniforms_s
     uint NormalTextureIndex;
 };
 
-#include "../../../Game/Shaders/MeshMaterial.h"
+#include "Game/Shaders/MeshMaterial.h"
 
 struct Interpolants_s
 {
@@ -29,7 +29,7 @@ void main(in uint VertexID : SV_VertexID, out Interpolants_s Output)
 
 #ifdef _PS
 
-#include "../../../Game/Shaders/Samplers.h"
+#include "Game/Shaders/Samplers.h"
 
 Texture2D<float4> t_tex2d_f4[8192] : register(t1, space0);
 

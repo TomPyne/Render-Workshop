@@ -50,7 +50,7 @@ void main(in uint VertexID : SV_VertexID, out Interpolants_s Output)
 
 #ifdef _PS
 
-#include "../../../Game/Shaders/Samplers.h"
+#include "Game/Shaders/Samplers.h"
 #include "SunTempleShared.h"
 
 // {Includes}

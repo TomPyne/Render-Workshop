@@ -5,6 +5,7 @@
 
 #include <Render/Render.h>
 #include <RenderUtils/GPUContext/GPUContext.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 struct SkyRenderPassUniforms
 {
@@ -55,8 +56,8 @@ void SkyRenderer_s::Init(uint32_t InCBVRootSlot, uint32_t InCBVSlot)
 		PSODesc.RasterizerDesc(rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::BACK)
 			.DepthDesc(false, rl::ComparisionFunc::LESS_EQUAL)
 			.TargetBlendDesc({ rl::RenderFormat::R16G16B16A16_FLOAT }, { rl::BlendMode::None() }, rl::RenderFormat::D32_FLOAT)
-			.VertexShader(rl::CreateVertexShader("RenderUtils/Shaders/Atmosphere/SkySphere.hlsl", Macros))
-			.PixelShader(rl::CreatePixelShader("RenderUtils/Shaders/Atmosphere/SkySphere.hlsl", Macros));
+			.VertexShader(rl::CreateVertexShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Atmosphere/SkySphere.hlsl").ToString().c_str(), Macros))
+			.PixelShader(rl::CreatePixelShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Atmosphere/SkySphere.hlsl").ToString().c_str(), Macros));
 
 		rl::InputElementDesc InputLayout[] =
 		{

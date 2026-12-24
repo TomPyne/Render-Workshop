@@ -183,3 +183,5 @@ target_include_directories(Game
 )
 
 set_target_properties(Game PROPERTIES OUTPUT_NAME_DEBUG "Game_Debug")
+
+surf_mount_content(Game "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -76,3 +76,5 @@ target_include_directories(SimpleGame
 	PRIVATE
 		"${CMAKE_CURRENT_SOURCE_DIR}/Source"
 )
+
+surf_mount_content(SimpleGame "${CMAKE_CURRENT_SOURCE_DIR}")

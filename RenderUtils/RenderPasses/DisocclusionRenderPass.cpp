@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <Render/Render.h>
 #include <RenderUtils/GPUContext/GPUContext.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 struct DisocclusionUniforms_s
 {
@@ -30,7 +31,7 @@ void DisocclusionRenderPass_s::Init(uint32_t InUAVTableSlot, uint32_t InSRVTable
 	rl::ShaderMacros Macros = { { "CBV_SLOT", InCBVSlot } };
 
 	rl::ComputePipelineStateDesc PSODesc = {};
-	PSODesc.Cs = rl::CreateComputeShader("RenderUtils/Shaders/Denoising/GenerateDisocclusion.hlsl", Macros);
+	PSODesc.Cs = rl::CreateComputeShader(Path_s(PathDirectory_e::Shaders, L"RenderUtils", L"Denoising/GenerateDisocclusion.hlsl").ToString().c_str(), Macros);
 	PSODesc.DebugName = L"DisocclusionCS";
 
 	DisocclusionPSO = rl::CreateComputePipelineState(PSODesc);

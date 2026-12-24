@@ -1,4 +1,5 @@
 #include <Render/Render.h>
+#include <Shared/FileUtils/PathUtils.h>
 
 #include "imgui_impl_render.h"
 
@@ -232,7 +233,7 @@ bool ImGui_ImplRender_CreateDeviceObjects()
     if(g_FontTexture != Texture_t::INVALID)
         ImGui_ImplRender_InvalidateDeviceObjects();
 
-    const std::string shaderPath = "RenderImgui/Shaders/ImGui/ImGui.hlsl";
+    const std::string shaderPath = Path_s(PathDirectory_e::Shaders, L"RenderImgui", L"ImGui/ImGui.hlsl").ToString();
 
     g_VS = CreateVertexShader(shaderPath.c_str(), {});
     g_PS = CreatePixelShader(shaderPath.c_str(), {});

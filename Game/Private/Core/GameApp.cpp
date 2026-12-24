@@ -27,7 +27,9 @@
 #include <RenderImGui/ImGuizmo/ImGuizmo.h>
 #include <RenderImGui/Source/Public/imgui_impl_render.h>
 #include <Render/Render.h>
+#include <Shared/FileUtils/PathUtils.h>
 #include <Shared/Jobs/JobSystem.h>
+#include <Shared/StringUtils/StringUtils.h>
 
 static CommandLineValue_c<std::string> DefaultLevel("DefaultLevel", "", "Startup level");
 static CommandLineSwitch_c EditorMode("editor", "Start in editor mode: objects do not tick, outliner and inspector open");
@@ -45,6 +47,11 @@ bool GameApp_c::Init()
 {
 	// First so Shutdown is always balanced, it runs even when Init fails
 	JobSystemInit({ .ReservedThreads = 1 });
+
+	for (const ContentMount_s& Mount : GetContentMounts())
+	{
+		rl::AddShaderIncludeMount(WideToNarrow(Mount.Name).c_str(), WideToNarrow(Mount.Directory).c_str());
+	}
 
 	rl::RenderInitParams Params = GetAppRenderParams();	
 
