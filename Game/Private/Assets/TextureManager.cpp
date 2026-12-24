@@ -8,7 +8,7 @@
 #include <Shared/FileUtils/PathUtils.h>
 #include <Shared/Jobs/JobSystem.h>
 #include <Shared/Logging/Logging.h>
-#include <Shared/TextureUtils/DDSTextureLoader.h>
+#include <Graphics/TextureUtils/DDSTextureLoader.h>
 
 #include <cmath>
 #include <cstring>

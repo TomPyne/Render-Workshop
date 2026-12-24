@@ -172,6 +172,7 @@ target_link_libraries(Game
 		Surf::RenderUtils
 		Surf::Shared
 	PRIVATE
+		Surf::Graphics
 		Surf::HalfPipe
 )
 

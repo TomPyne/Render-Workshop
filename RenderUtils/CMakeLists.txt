@@ -59,6 +59,7 @@ target_link_libraries(RenderUtils
 		Surf::Render
 		Surf::Shared
 	PRIVATE
+		Surf::Graphics
 		Surf::RenderImGui
 )
 

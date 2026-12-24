@@ -27,6 +27,7 @@ add_executable(ComputeSeminar ${CMAKE_CURRENT_SOURCE_DIR}/ComputeSeminar.cpp)
 
 target_link_libraries(ComputeSeminar
 	PRIVATE
+		Surf::Graphics
 		Surf::Include
 		Surf::Render
 		Surf::RenderImGui

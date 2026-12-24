@@ -6,6 +6,8 @@ target_link_libraries(HalfPipe
 		Surf::Include
 		Surf::Render
 		Surf::Shared
+	PRIVATE
+		Surf::Graphics
 )
 
 target_include_directories(HalfPipe

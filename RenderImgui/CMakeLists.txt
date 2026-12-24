@@ -16,7 +16,16 @@ set(
 	"Source/Private/imgui_impl_render.cpp"
 )
 
-add_library(RenderImGui ${source_list})
+set(
+	shader_list
+	"Shaders/ImGui/ImGui.hlsl"
+)
+
+# Loaded and compiled at runtime - keep them as HLSL items (so VS keeps IntelliSense/colorization)
+# but excluded from the actual VS build step.
+set_source_files_properties(${shader_list} PROPERTIES VS_SETTINGS "ExcludedFromBuild=true")
+
+add_library(RenderImGui ${source_list} ${shader_list})
 add_library(Surf::RenderImGui ALIAS RenderImGui)
 
 target_link_libraries(RenderImGui
@@ -32,7 +41,7 @@ target_include_directories(RenderImGui
 		"${CMAKE_CURRENT_SOURCE_DIR}/Source/Public"
 )
 
-foreach(source IN LISTS source_list)
+foreach(source IN LISTS source_list shader_list)
     	get_filename_component(source_path "${source}" PATH)
     	string(REPLACE "/" "\\" source_path_msvc "${source_path}")
     	source_group("${source_path_msvc}" FILES "${source}")

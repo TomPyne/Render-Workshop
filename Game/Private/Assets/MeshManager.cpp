@@ -11,8 +11,8 @@
 #include <Shared/FileUtils/JsonValue.h>
 #include <Shared/FileUtils/JsonHelpers.h>
 #include <Shared/Logging/Logging.h>
-#include <Shared/ModelUtils/TangentSpace.h>
-#include <Shared/ModelUtils/Voxelizer.h>
+#include <Graphics/ModelUtils/TangentSpace.h>
+#include <Graphics/ModelUtils/Voxelizer.h>
 #include <Shared/StringUtils/StringUtils.h>
 #include <Render/Raytracing.h>
 #include <Render/Render.h>

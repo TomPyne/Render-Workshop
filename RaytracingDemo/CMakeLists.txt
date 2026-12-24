@@ -29,6 +29,7 @@ add_executable(RaytracingDemo ${CMAKE_CURRENT_SOURCE_DIR}/Source/RaytracingDemo.
 
 target_link_libraries(RaytracingDemo
 	PRIVATE
+		Surf::Graphics
 		Surf::HalfPipe
 		Surf::Render
 		Surf::RenderImGui
