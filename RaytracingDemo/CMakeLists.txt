@@ -46,6 +46,8 @@ set_target_properties(RaytracingDemo
 
 target_sources(RaytracingDemo
 PRIVATE
+"${CMAKE_CURRENT_SOURCE_DIR}/Source/RaytracingBuildPass.cpp"
+"${CMAKE_CURRENT_SOURCE_DIR}/Source/RaytracingBuildPass.h"
 "${CMAKE_CURRENT_SOURCE_DIR}/Source/RaytracingDemoApp.cpp"
 "${CMAKE_CURRENT_SOURCE_DIR}/Source/RaytracingDemoApp.h"
 "${CMAKE_CURRENT_SOURCE_DIR}/Source/RTDModel.cpp"

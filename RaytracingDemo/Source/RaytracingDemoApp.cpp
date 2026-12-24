@@ -1,5 +1,6 @@
 #include <Render/Render.h>
 #include <Render/Raytracing.h>
+#include "RaytracingBuildPass.h"
 #include "RTDGlobals.h"
 #include "RTDModel.h"
 #include <SurfMath.h>
@@ -13,7 +14,6 @@
 #include <RenderUtils/RenderGraph/RenderGraph.h>
 #include <RenderUtils/RenderPasses/BloomRenderPass.h>
 #include <RenderUtils/RenderPasses/DisocclusionRenderPass.h>
-#include <RenderUtils/RenderPasses/RaytracingBuildPass.h>
 #include <RenderUtils/RenderPasses/SkyRenderPass.h>
 #include <RenderUtils/RenderPasses/ScreenTracedAmbientOcclusion.h>
 #include <RenderUtils/RenderPasses/ScreenTracedReflections.h>
@@ -527,7 +527,13 @@ void Render(rl::RenderView* View, rl::CommandListSubmissionGroup* clGroup, float
 	RenderGraphResourceHandle_t SceneNormalTexture = RGBuilder.CreateTexture(G.ScreenWidth, G.ScreenHeight, RenderFormat::R16G16B16A16_FLOAT, RenderGraphResourceAccessType_e::RTV | RenderGraphResourceAccessType_e::SRV, L"SceneNormalTexture");
 	RenderGraphResourceHandle_t SceneRoughnessMetallicTexture = RGBuilder.CreateTexture(G.ScreenWidth, G.ScreenHeight, RenderFormat::R16G16_FLOAT, RenderGraphResourceAccessType_e::RTV | RenderGraphResourceAccessType_e::SRV, L"SceneRoughnessMetallicTexture");
 	RenderGraphResourceHandle_t SceneVelocityTexture = RGBuilder.CreateTexture(G.ScreenWidth, G.ScreenHeight, RenderFormat::R16G16_FLOAT, RenderGraphResourceAccessType_e::RTV | RenderGraphResourceAccessType_e::SRV, L"SceneVelocityTexture");
-	RenderGraphResourceHandle_t SceneDepthTexture = RGBuilder.CreateTexture(G.ScreenWidth, G.ScreenHeight, RenderFormat::R32_FLOAT, RenderGraphResourceAccessType_e::DSV | RenderGraphResourceAccessType_e::SRV, L"SceneDepthTexture");
+	RenderGraphTextureDesc_s SceneDepthDesc = {};
+	SceneDepthDesc.Width = G.ScreenWidth;
+	SceneDepthDesc.Height = G.ScreenHeight;
+	SceneDepthDesc.Format = RenderFormat::R32_FLOAT;
+	SceneDepthDesc.AccessTypes = RenderGraphResourceAccessType_e::DSV | RenderGraphResourceAccessType_e::SRV;
+	SceneDepthDesc.ClearValue = float4(1.0f, 0.0f, 0.0f, 0.0f);
+	RenderGraphResourceHandle_t SceneDepthTexture = RGBuilder.CreateTexture(SceneDepthDesc, L"SceneDepthTexture");
 
 	if (G.ShowSky)
 	{
