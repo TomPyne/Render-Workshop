@@ -18,6 +18,7 @@ void SpatialObject_c::VisitProperties(PropertyVisitor_c& Visitor)
 
 	if (VisitTransformProperties(Visitor, Transform) && !Visitor.IsLoading())
 	{
+		ShiftRemainder = float3(0.0f);
 		NotifyComponentsTransformed();
 	}
 }
@@ -79,6 +80,7 @@ void SpatialObject_c::SetParent(SpatialObject_c* NewParent)
 	}
 
 	Parent = SharedFrom(NewParent);
+	ShiftRemainder = float3(0.0f);
 
 	if (NewParent)
 	{
@@ -91,6 +93,7 @@ void SpatialObject_c::SetParent(SpatialObject_c* NewParent)
 void SpatialObject_c::SetPosition(const float3& NewPosition)
 {
 	Transform.SetPosition(NewPosition);
+	ShiftRemainder = float3(0.0f);
 	NotifyComponentsTransformed();
 }
 
@@ -150,6 +153,21 @@ void SpatialObject_c::ResetMotion()
 			ChildShared->ResetMotion();
 		}
 	}
+}
+
+void SpatialObject_c::ApplyOriginShift(const double3& Shift)
+{
+	if (!ENSUREMSG(!GetParent(), "[SpatialObject_c::ApplyOriginShift] Attached objects already follow their parent"))
+		return;
+
+	if (Shift == double3(0.0))
+		return;
+
+	const double3 NewPosition = double3(Transform.GetPosition()) + double3(ShiftRemainder) - Shift;
+	const float3 Rounded = float3(NewPosition);
+	Transform.SetPosition(Rounded);
+	ShiftRemainder = float3(NewPosition - double3(Rounded));
+	NotifyComponentsTransformed();
 }
 
 void SpatialObject_c::NotifyComponentsTransformed()

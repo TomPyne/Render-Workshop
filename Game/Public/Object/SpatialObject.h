@@ -44,12 +44,18 @@ class SpatialObject_c : public Object_c
 	// Call after a teleport, resets motion on every spatial component as their world matrix includes this transform
 	void ResetMotion();
 
+	// For the Space, when its origin moves by Shift. Only for objects without a parent, as children follow theirs.
+	void ApplyOriginShift(const double3& Shift);
+
 protected:
 	Transform_s Transform;
 
 private:
 	// Recurses into children, as their world matrix includes this transform
 	void NotifyComponentsTransformed();
+
+	// What rounding took off Position in the last origin shift, so shifting out and back returns to the same place
+	float3 ShiftRemainder = float3(0.0f);
 
 	std::weak_ptr<SpatialObject_c> Parent;
 	std::vector<std::weak_ptr<SpatialObject_c>> Children;

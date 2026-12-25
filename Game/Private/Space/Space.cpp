@@ -4,6 +4,7 @@
 #include "Object/CameraComponent.h"
 #include "Object/ControllerComponent.h"
 #include "Object/Object.h"
+#include "Object/SpatialObject.h"
 #include "Physics/IPhysical.h"
 #include "Utility/SharedPtr.h"
 
@@ -52,6 +53,29 @@ void Space_c::DestroyObject(Object_c* Object)
 	{
 		std::erase(Objects, Object->shared_from_this());
 	}
+}
+
+// Origin /////////////////////////////////////////////////////////////////////////////////////
+
+void Space_c::SetOrigin(const double3& NewOrigin)
+{
+	if (!ENSUREMSG(!Updating, "[Space_c::SetOrigin] Can't move the origin while objects are updating"))
+		return;
+
+	if (NewOrigin == Origin)
+		return;
+
+	const double3 Shift = NewOrigin - Origin;
+	Origin = NewOrigin;
+
+	ForEachObject([&Shift](Object_c* Object)
+	{
+		SpatialObject_c* const Spatial = dynamic_cast<SpatialObject_c*>(Object);
+		if (Spatial && !Spatial->GetParent())
+		{
+			Spatial->ApplyOriginShift(Shift);
+		}
+	});
 }
 
 // Factory ////////////////////////////////////////////////////////////////////////////////////

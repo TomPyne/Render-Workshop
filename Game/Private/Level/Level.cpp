@@ -228,11 +228,16 @@ void Level_c::Deserialize(const std::wstring& LevelPath, SpatialObject_c* Parent
 			if (!NewObject)
 				continue;
 
-			if (Parent)
+			if (SpatialObject_c* SpatialObject = dynamic_cast<SpatialObject_c*>(NewObject.get()))
 			{
-				if (SpatialObject_c* SpatialObject = dynamic_cast<SpatialObject_c*>(NewObject.get()))
+				if (Parent)
 				{
 					SpatialObject->SetParent(Parent);
+				}
+				else
+				{
+					// Level files hold true positions
+					SpatialObject->ApplyOriginShift(Space->GetOrigin());
 				}
 			}
 

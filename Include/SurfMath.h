@@ -339,6 +339,7 @@ inline constexpr bool operator==(Vector3Component<T> lhs, T rhs) noexcept
 }
 
 using float3 = Vector3Component<float>;
+using double3 = Vector3Component<double>;
 using uint3 = Vector3Component<u32>;
 
 static_assert(!std::is_convertible_v<Vector3Component<double>, float3>, "Double to float must be explicit");

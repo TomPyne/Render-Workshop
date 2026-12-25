@@ -70,6 +70,16 @@ public:
 		}
 	}
 
+	// Origin /////////////////////////////////////////////////////////////////////////////////////
+	// Where zero in the drawn world really is. Everything in the Space is placed relative to it, so that floats stay
+	// accurate near the camera. Moves every object, so anything kept across a move should be stored as a true position.
+	// Not for use during Update.
+	void SetOrigin(const double3& NewOrigin);
+	const double3& GetOrigin() const { return Origin; }
+
+	float3 ToDrawnPosition(const double3& TruePosition) const { return float3(TruePosition - Origin); }
+	double3 ToTruePosition(const float3& DrawnPosition) const { return Origin + double3(DrawnPosition); }
+
 	// Factory ////////////////////////////////////////////////////////////////////////////////////
 	template<class ObjectType>
 	void RegisterObjectClass()
@@ -132,6 +142,8 @@ protected:
 
 	std::vector<std::shared_ptr<Object_c>> Objects;
 	std::vector<std::shared_ptr<Level_c>> Levels;
+
+	double3 Origin = double3(0.0);
 
 	bool Updating = false;
 	bool HasPendingDestroy = false;
