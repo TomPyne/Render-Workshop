@@ -1,3 +1,4 @@
+#include "../Depth.h"
 #include "../DrawConstants.h"
 
 #ifdef _CS
@@ -136,8 +137,8 @@ float3 GlobalTrace(uint2 PixelCoord)
     const float2 UV = (float2(PixelCoord) + 0.5f) / float2(c_Uniforms.OutputSize);
     const float2 NDC = float2(UV.x * 2.0f - 1.0f, 1.0f - UV.y * 2.0f);
 
-    const float4 NearH = mul(c_Uniforms.InvViewProjection, float4(NDC, 0.0f, 1.0f));
-    const float4 FarH = mul(c_Uniforms.InvViewProjection, float4(NDC, 1.0f, 1.0f));
+    const float4 NearH = mul(c_Uniforms.InvViewProjection, float4(NDC, kNearDepth, 1.0f));
+    const float4 FarH = mul(c_Uniforms.InvViewProjection, float4(NDC, kFarDepth, 1.0f));
     const float3 RayOrigin = NearH.xyz / NearH.w;
     const float3 RayEnd = FarH.xyz / FarH.w;
     const float RayLength = length(RayEnd - RayOrigin);

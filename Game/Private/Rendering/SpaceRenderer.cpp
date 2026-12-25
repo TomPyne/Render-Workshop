@@ -288,8 +288,9 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	AOSceneTextureDesc.ClearValue = float4(1.f, 0.f, 0.f, 0.f);
 	RenderGraphResourceHandle_t SceneAOTexture = RGBuilder.CreateTexture(AOSceneTextureDesc, L"SceneAOTexture");
 
-	RenderGraphTextureDesc_s SceneDepthTextureDesc = AOSceneTextureDesc;
+	RenderGraphTextureDesc_s SceneDepthTextureDesc = GBufferTextureDesc;
 	SceneDepthTextureDesc.Format = rl::RenderFormat::R32_FLOAT;
+	SceneDepthTextureDesc.ClearValue = float4(0.0f); // Depth is reversed, so 0 is the far plane
 	SceneDepthTextureDesc.AccessTypes = RenderGraphResourceAccessType_e::DSV | RenderGraphResourceAccessType_e::SRV;
 	RenderGraphResourceHandle_t SceneDepthTexture = RGBuilder.CreateTexture(SceneDepthTextureDesc, L"SceneDepthTexture");
 

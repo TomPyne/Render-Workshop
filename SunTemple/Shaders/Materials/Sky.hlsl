@@ -5,6 +5,7 @@ struct MaterialUniforms_s
     float2 __Pad;
 };
 
+#include "Game/Shaders/Depth.h"
 #include "Game/Shaders/MeshMaterial.h"
 
 struct Interpolants_s
@@ -23,7 +24,7 @@ void main(in uint VertexID : SV_VertexID, out Interpolants_s Output)
 {
     VS_PosNormalUV0(VertexID, Output.Position, Output.PrevPosition, Output.Normal, Output.UV0);
     Output.UV0 *= float2(1.0f, 0.5f);
-    Output.Position = Output.Position.xyww;
+    Output.Position.z = kFarDepth * Output.Position.w;
 }
 
 #endif // #ifdef _VS

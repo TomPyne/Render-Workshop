@@ -1,3 +1,4 @@
+#include "../Depth.h"
 #include "../DrawConstants.h"
 
 #ifdef _CS
@@ -68,7 +69,7 @@ float EstimateSpatialVariance(uint2 PixelCoord, float CentreLinearDepth, float3 
                 continue;
 
             const float Depth = t_tex2d_f1[c_Uniforms.SceneDepthTexture][Coord];
-            if (Depth >= 1.0f)
+            if (IsSky(Depth))
                 continue;
 
             if (abs(GetLinearDepth(Coord, Depth) - CentreLinearDepth) > CentreLinearDepth * c_Uniforms.DepthTolerance)
@@ -99,7 +100,7 @@ void main(uint3 DispatchThreadID : SV_DispatchThreadID)
     const float SceneDepth = t_tex2d_f1[c_Uniforms.SceneDepthTexture][PixelCoord];
 
     // Sky, nothing to shadow or reproject
-    if (SceneDepth >= 1.0f)
+    if (IsSky(SceneDepth))
     {
         u_tex2d_f4[c_Uniforms.OutShadowTexture][PixelCoord] = float4(1.0f, 1.0f, 0.0f, 0.0f);
         u_tex2d_f2[c_Uniforms.OutShadowVarianceTexture][PixelCoord] = float2(1.0f, 0.0f);

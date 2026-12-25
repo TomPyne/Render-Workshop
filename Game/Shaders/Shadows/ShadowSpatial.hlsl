@@ -1,3 +1,4 @@
+#include "../Depth.h"
 #include "../DrawConstants.h"
 
 #ifdef _CS
@@ -82,7 +83,7 @@ void main(uint3 DispatchThreadID : SV_DispatchThreadID)
         return;
 
     const float CentreDepth = t_tex2d_f1[c_Uniforms.SceneDepthTexture][PixelCoord];
-    if (CentreDepth >= 1.0f)
+    if (IsSky(CentreDepth))
     {
         u_tex2d_f2[c_Uniforms.OutShadowTexture][PixelCoord] = float2(1.0f, 0.0f);
         return;
@@ -110,7 +111,7 @@ void main(uint3 DispatchThreadID : SV_DispatchThreadID)
                 continue;
 
             const float Depth = t_tex2d_f1[c_Uniforms.SceneDepthTexture][Coord];
-            if (Depth >= 1.0f)
+            if (IsSky(Depth))
                 continue;
 
             const float2 Sample = t_tex2d_f2[c_Uniforms.InShadowTexture][Coord];

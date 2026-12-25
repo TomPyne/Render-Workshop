@@ -145,7 +145,7 @@ public:
 
         rl::GraphicsPipelineStateDesc PSODesc = {};
         PSODesc.RasterizerDesc(rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::BACK)
-            .DepthDesc(true, rl::ComparisionFunc::LESS_EQUAL, rl::DepthWriteMask::ZERO)
+            .DepthDesc(true, rl::ComparisionFunc::GREATER_EQUAL, rl::DepthWriteMask::ZERO)
             .TargetBlendDesc(MaterialPipelineTargetDesc)
             .VertexShader(rl::CreateVertexShader(ShaderPath.c_str()))
             .PixelShader(rl::CreatePixelShader(ShaderPath.c_str()))

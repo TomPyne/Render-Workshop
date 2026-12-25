@@ -79,7 +79,7 @@ matrix CameraComponent_c::CalculateViewMatrix() const
 
 matrix CameraComponent_c::CalculateProjectionMatrix(float AspectRatio) const
 {
-	return MakeMatrixPerspectiveFovLH(ConvertToRadians(Fov), AspectRatio, NearZ, FarZ);
+	return MakeMatrixPerspectiveFovReversedLH(ConvertToRadians(Fov), AspectRatio, NearZ, FarZ);
 }
 
 matrix CameraComponent_c::CalculateProjectionMatrix(u32 ScreenWidth, u32 ScreenHeight) const
@@ -111,8 +111,8 @@ void CameraComponent_c::CalculateRayForScreenPosition(int2 ScreenPosition, float
 {
 	const matrix InverseViewProjection = InverseMatrix(CalculateViewProjectionMatrix());
 	const float2 NDC = ScreenPosToNDC(ScreenPosition);
-	const float4 Near = TransformF4(float4(NDC.x, NDC.y, 0.0f, 1.0f), InverseViewProjection);
-	const float4 Far = TransformF4(float4(NDC.x, NDC.y, 1.0f, 1.0f), InverseViewProjection);
+	const float4 Near = TransformF4(float4(NDC.x, NDC.y, 1.0f, 1.0f), InverseViewProjection);
+	const float4 Far = TransformF4(float4(NDC.x, NDC.y, 0.0f, 1.0f), InverseViewProjection);
 
 	OutStart = Near.xyz / Near.w;
 	OutEnd = Far.xyz / Far.w;

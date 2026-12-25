@@ -137,6 +137,7 @@ set(
 	"Shaders/BasicMaterial.hlsl"
 	"Shaders/DebugDraw.hlsl"
 	"Shaders/DebugView.hlsl"
+	"Shaders/Depth.h"
 	"Shaders/DistanceFields/DistanceFieldAO.hlsl"
 	"Shaders/DistanceFields/DistanceFieldVisualise.hlsl"
 	"Shaders/DistanceFields/GlobalDistanceFieldComposite.hlsl"

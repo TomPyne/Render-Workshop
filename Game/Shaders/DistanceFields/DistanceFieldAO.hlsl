@@ -1,3 +1,4 @@
+#include "../Depth.h"
 #include "../DrawConstants.h"
 
 #ifdef _CS
@@ -101,7 +102,7 @@ float ConeVisibility(float3 Origin, float3 Direction)
 float DistanceFieldAO(uint2 PixelCoord)
 {
     const float Depth = t_tex2d_f4[c_Uniforms.SceneDepthTexture].Load(int3(PixelCoord, 0)).r;
-    if (Depth >= 1.0f)
+    if (IsSky(Depth))
         return 1.0f;
 
     const float2 UV = (float2(PixelCoord) + 0.5f) / float2(c_Uniforms.OutputSize);

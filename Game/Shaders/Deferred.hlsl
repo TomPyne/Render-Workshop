@@ -1,5 +1,6 @@
 #ifdef _PS
 
+#include "Depth.h"
 #include "Samplers.h"
 #include "ScreenPassShared.h"
 #include "View.h"
@@ -112,7 +113,7 @@ void main(in Interpolants_s Input, out float4 Output : SV_TARGET)
     const float3 Emissive = EmissiveSpecular.rgb;
 
     // The visible sky is whatever the sky dome material emits, the skylight only lights the scene
-    if (Depth >= 1.0f)
+    if (IsSky(Depth))
     {
         Output = float4(Emissive, 0.0f);
         return;

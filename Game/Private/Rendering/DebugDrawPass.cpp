@@ -23,7 +23,7 @@ void DebugDrawRenderer_s::Init()
 
 			rl::GraphicsPipelineStateDesc PsoDesc = {};
 			PsoDesc.RasterizerDesc(Lines ? rl::PrimitiveTopologyType::LINE : rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::NONE)
-				.DepthDesc(DepthTested, rl::ComparisionFunc::LESS_EQUAL, rl::DepthWriteMask::ZERO)
+				.DepthDesc(DepthTested, rl::ComparisionFunc::GREATER_EQUAL, rl::DepthWriteMask::ZERO)
 				.TargetBlendDesc({ rl::RenderFormat::R8G8B8A8_UNORM }, { rl::BlendMode::Default() }, SpaceRenderer_c::GetMaterialPipelineDepthFormat())
 				.VertexShader(VS)
 				.PixelShader(PS)

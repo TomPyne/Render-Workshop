@@ -1,3 +1,4 @@
+#include "../Depth.h"
 #include "../DrawConstants.h"
 
 #ifdef _CS
@@ -48,7 +49,7 @@ void main(uint3 DispatchThreadID : SV_DispatchThreadID)
 
     float SceneDepth = t_tex2d_f1[c_Uniforms.SceneDepthTexture].Load(int3(Pixel, 0));
 
-    if (SceneDepth >= 1.0f)
+    if (IsSky(SceneDepth))
     {
         u_tex2d_f1[c_Uniforms.SceneShadowTexture][DispatchThreadID.xy] = 1.0f;
         return;

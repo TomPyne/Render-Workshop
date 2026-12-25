@@ -90,7 +90,7 @@ rl::GraphicsPipelineStateDesc MaterialShader_c::MakeDefaultPSODesc(const Path_s&
 
     rl::GraphicsPipelineStateDesc PSODesc = {};
     PSODesc.RasterizerDesc(rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::BACK)
-        .DepthDesc(true, rl::ComparisionFunc::LESS_EQUAL)
+        .DepthDesc(true, rl::ComparisionFunc::GREATER_EQUAL)
         .TargetBlendDesc(SpaceRenderer_c::GetMaterialPipelineTargetDesc(Pass))
         .VertexShader(rl::CreateVertexShader(ShaderPath.c_str(), Macros))
         .PixelShader(rl::CreatePixelShader(ShaderPath.c_str(), Macros))
@@ -126,7 +126,7 @@ bool DefaultMaterialShader_c::Compile()
 
     rl::GraphicsPipelineStateDesc PSODesc = {};
     PSODesc.RasterizerDesc(rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::BACK)
-        .DepthDesc(true, rl::ComparisionFunc::LESS_EQUAL)
+        .DepthDesc(true, rl::ComparisionFunc::GREATER_EQUAL)
         .TargetBlendDesc(SpaceRenderer_c::GetMaterialPipelineTargetDesc(Pass))
         .VertexShader(rl::CreateVertexShader(ShaderPath.c_str()))
         .PixelShader(rl::CreatePixelShader(ShaderPath.c_str()))
@@ -161,7 +161,7 @@ bool ErrorMaterialShader_c::Compile()
 
     rl::GraphicsPipelineStateDesc PSODesc = {};
     PSODesc.RasterizerDesc(rl::PrimitiveTopologyType::TRIANGLE, rl::FillMode::SOLID, rl::CullMode::BACK)
-        .DepthDesc(true, rl::ComparisionFunc::LESS_EQUAL)
+        .DepthDesc(true, rl::ComparisionFunc::GREATER_EQUAL)
         .TargetBlendDesc(SpaceRenderer_c::GetMaterialPipelineTargetDesc(Pass))
         .VertexShader(rl::CreateVertexShader(ShaderPath.c_str()))
         .PixelShader(rl::CreatePixelShader(ShaderPath.c_str()))

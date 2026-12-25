@@ -1,5 +1,6 @@
 #ifdef _PS
 
+#include "Depth.h"
 #include "ScreenPassShared.h"
 #include "DrawConstants.h"
 
@@ -45,7 +46,6 @@ void main(in Interpolants_s Input, out float4 Output : SV_TARGET)
     const int3 Pixel = int3(Input.SVPosition.xy, 0);
 
     const float Depth = t_tex2d_f4[c_DebugView.SceneDepthTextureIndex].Load(Pixel).r;
-    const bool IsSky = Depth >= 1.0f;
 
     float3 Color = 0.0f;
 
@@ -54,7 +54,7 @@ void main(in Interpolants_s Input, out float4 Output : SV_TARGET)
     {
         Color = EncodeGamma(t_tex2d_f4[c_DebugView.SceneEmissiveSpecularTextureIndex].Load(Pixel).rgb);
     }
-    else if (!IsSky)
+    else if (!IsSky(Depth))
     {
         if (c_DebugView.Mode == DEBUGVIEW_ALBEDO)
         {

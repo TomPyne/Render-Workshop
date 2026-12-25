@@ -23,6 +23,6 @@ struct CameraInfo_s
 	matrix CalculateProjectionMatrix(u32 ScreenWidth, u32 ScreenHeight) const
 	{
 		const float AspectRatio = static_cast<float>(ScreenWidth) / static_cast<float>(ScreenHeight);
-		return MakeMatrixPerspectiveFovLH(ConvertToRadians(Fov), AspectRatio, NearZ, FarZ);
+		return MakeMatrixPerspectiveFovReversedLH(ConvertToRadians(Fov), AspectRatio, NearZ, FarZ);
 	}
 };

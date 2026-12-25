@@ -23,11 +23,11 @@ bool BRDFMaterialShader_c::Compile()
 
     if (Pass == SpatialShaderPass_e::TRANSLUCENT)
     {
-        PSODesc.DepthDesc(true, rl::ComparisionFunc::LESS_EQUAL, rl::DepthWriteMask::ZERO);
+        PSODesc.DepthDesc(true, rl::ComparisionFunc::GREATER_EQUAL, rl::DepthWriteMask::ZERO);
     }
     else
     {
-        PSODesc.DepthDesc(true, rl::ComparisionFunc::LESS_EQUAL);
+        PSODesc.DepthDesc(true, rl::ComparisionFunc::GREATER_EQUAL);
     }
 
     PSODesc.DebugName = L"DefaultBRDFShader";

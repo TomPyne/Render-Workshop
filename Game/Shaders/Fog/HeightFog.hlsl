@@ -1,3 +1,4 @@
+#include "../Depth.h"
 #include "../Samplers.h"
 #include "HeightFogShared.h"
 #include "../DrawConstants.h"
@@ -57,7 +58,7 @@ void main(uint3 DispatchThreadId : SV_DispatchThreadID)
     const float3 Dir = normalize(ToSurface);
 
     // The sky sits at SkyDistance, and geometry is clamped to it so nothing is fogged more than the sky behind it
-    const float Distance = Depth >= 1.0f ? c_G.SkyDistance : min(length(ToSurface), c_G.SkyDistance);
+    const float Distance = IsSky(Depth) ? c_G.SkyDistance : min(length(ToSurface), c_G.SkyDistance);
     const float3 WorldPos = c_G.CameraPosition + Dir * Distance;
 
     HeightFogParams_s Params;
