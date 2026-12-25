@@ -1624,6 +1624,18 @@ inline matrix MakeMatrixPerspectiveFovLH(float fovRadians, float aspectRatio, fl
     return m;
 }
 
+// Maps nearZ to 1 and farZ to 0, which spreads float depth precision evenly over distance. Needs GREATER depth tests and a clear to 0.
+inline matrix MakeMatrixPerspectiveFovReversedLH(float fovRadians, float aspectRatio, float nearZ, float farZ) noexcept
+{
+    matrix m = MakeMatrixPerspectiveFovLH(fovRadians, aspectRatio, nearZ, farZ);
+
+    const float range = nearZ / (nearZ - farZ);
+    m.m[2][2] = range;
+    m.m[3][2] = -range * farZ;
+
+    return m;
+}
+
 inline matrix makeMatrixOrthographicOffCentreLH(float left, float right, float bottom, float top, float nearZ, float farZ) noexcept
 {
     assert(!ScalarNearEqual(right, left, 0.00001f));
