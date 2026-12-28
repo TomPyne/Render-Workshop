@@ -52,6 +52,9 @@ struct ParticleSystemUniforms_s
     float Restitution;
     float Friction;
     float RestSpeed;
+
+    float3 OriginShift; // How far the render origin moved since the last frame drawn
+    float __Pad1;
 };
 
 ConstantBuffer<ParticleSystemUniforms_s> c_Particles : register(b2);

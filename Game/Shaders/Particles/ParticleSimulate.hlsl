@@ -158,6 +158,8 @@ void main(uint3 DispatchThreadId : SV_DispatchThreadID)
     }
     else if (Particle.Age < Particle.Lifetime)
     {
+        Particle.Position -= c_Particles.OriginShift;
+
         const float3 PreviousPosition = Particle.Position;
 
         Particle.Velocity += Gravity * c_Particles.DeltaTime;

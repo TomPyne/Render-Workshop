@@ -63,8 +63,11 @@ struct ParticleSystemUniforms_s
 	float Restitution;
 	float Friction;
 	float RestSpeed;
+
+	float3 OriginShift;
+	float __Pad1;
 };
-static_assert(sizeof(ParticleSystemUniforms_s) == 112);
+static_assert(sizeof(ParticleSystemUniforms_s) == 128);
 
 // Must match ParticleVolumeUniforms_s in Particles/ParticleSimulate.hlsl
 struct ParticleVolumeUniforms_s
@@ -209,7 +212,7 @@ void ParticleRenderer_s::CreateRenderData(const ParticleSystemInfo_s& ParticleSy
 }
 
 
-void ParticleRenderer_s::AddPass(RenderGraphBuilder_s& RGBuilder, const std::vector<const ParticleSystemInfo_s*>& ParticleSystems, RenderGraphResourceHandle_t SceneColor, RenderGraphResourceHandle_t SceneDepth, FrameBufferAlloc_s ViewUniforms, uint2 ScreenSize, float DeltaSeconds, uint64_t FrameIndex,
+void ParticleRenderer_s::AddPass(RenderGraphBuilder_s& RGBuilder, const std::vector<const ParticleSystemInfo_s*>& ParticleSystems, RenderGraphResourceHandle_t SceneColor, RenderGraphResourceHandle_t SceneDepth, FrameBufferAlloc_s ViewUniforms, uint2 ScreenSize, float DeltaSeconds, uint64_t FrameIndex, const double3& OriginShift,
 	const GlobalDistanceField_c& GlobalDistanceField, RenderGraphResourceHandle_t GlobalVolume)
 {
 	if (ParticleSystems.empty() || !BillboardParticleMaterial || !ResetArgsPSO.IsValid() || !SimulatePSO.IsValid())
@@ -228,7 +231,10 @@ void ParticleRenderer_s::AddPass(RenderGraphBuilder_s& RGBuilder, const std::vec
 	Draws.reserve(ParticleSystems.size());
 
 	const float DeltaTime = Min(DeltaSeconds, MaxParticleDeltaSeconds);
-	const bool Simulate = DeltaTime > 0.0f;
+	const bool TimePassed = DeltaTime > 0.0f;
+
+	// A shift can't wait for time to pass, as the next frame's shift won't include it
+	const bool Simulate = TimePassed || OriginShift != double3(0.0);
 
 	for (const ParticleSystemInfo_s* ParticleSystem : ParticleSystems)
 	{
@@ -249,7 +255,7 @@ void ParticleRenderer_s::AddPass(RenderGraphBuilder_s& RGBuilder, const std::vec
 		uint32_t SpawnCount = 0u;
 		const uint32_t SpawnStart = Data.RingHead;
 		
-		if (Simulate)
+		if (TimePassed)
 		{
 			// Spawn rate is floating point, so rather than rounding down accumulate every frame until we have a round number. Means
 			// that spawn rates are never biased down by rounding, and means rates less than 1.0 can actually spawn
@@ -285,6 +291,7 @@ void ParticleRenderer_s::AddPass(RenderGraphBuilder_s& RGBuilder, const std::vec
 		Uniforms.Restitution = ParticleSystem->Restitution;
 		Uniforms.Friction = ParticleSystem->Friction;
 		Uniforms.RestSpeed = ParticleSystem->RestSpeed;
+		Uniforms.OriginShift = float3(OriginShift);
 
 		Draws.push_back({ Data.Particles, Data.AliveList, Data.DrawArgs, MaxCount, RGBuilder.Alloc(Uniforms) });
 	}
@@ -292,7 +299,7 @@ void ParticleRenderer_s::AddPass(RenderGraphBuilder_s& RGBuilder, const std::vec
 	if (Draws.empty())
 		return;
 
-	const bool CollisionEnabled = Simulate && GlobalVolume != RenderGraphResourceHandle_t::NONE;
+	const bool CollisionEnabled = TimePassed && GlobalVolume != RenderGraphResourceHandle_t::NONE;
 	const AABB VolumeBounds = GlobalDistanceField.GetVolumeBounds();
 	const float VoxelSize = GlobalDistanceField.GetVoxelSize();
 
