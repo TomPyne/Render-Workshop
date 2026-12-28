@@ -136,6 +136,7 @@ public:
 	// Tracing ////////////////////////////////////////////////////////////////////////////////////
 	void RegisterPhysical(IPhysical_c* Physical);
 	void UnregisterPhysical(IPhysical_c* Physical);
+	// The trace and its hits are in drawn positions
 	void Trace(struct IntersectionCtx_s& Context) const;
 
 protected:

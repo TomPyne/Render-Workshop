@@ -5,13 +5,28 @@
 #include <Shared/FileUtils/JsonHelpers.h>
 #include <Shared/FileUtils/JsonValue.h>
 
-bool VisitTransformProperties(PropertyVisitor_c& Visitor, Transform_s& Transform)
+// Far from zero a float rounds to a few millimetres, so an axis that wasn't edited keeps its exact value
+static float ApplyPositionEdit(float Position, float Shown, float Edited, double Origin)
+{
+	return Edited == Shown ? Position : static_cast<float>(static_cast<double>(Edited) - Origin);
+}
+
+bool VisitTransformProperties(PropertyVisitor_c& Visitor, Transform_s& Transform, const double3& Origin)
 {
 	float3 Position = Transform.GetPosition();
 	quat Rotation = Transform.GetRotationQuat();
 	float3 Scale = Transform.GetScale();
 
-	bool Changed = Visitor.Float3("Position", Position);
+	const float3 ShownPosition = float3(Origin + double3(Position));
+	float3 EditedPosition = ShownPosition;
+	bool Changed = Visitor.Float3("Position", EditedPosition);
+	if (Changed)
+	{
+		Position.x = ApplyPositionEdit(Position.x, ShownPosition.x, EditedPosition.x, Origin.x);
+		Position.y = ApplyPositionEdit(Position.y, ShownPosition.y, EditedPosition.y, Origin.y);
+		Position.z = ApplyPositionEdit(Position.z, ShownPosition.z, EditedPosition.z, Origin.z);
+	}
+
 	Changed |= Visitor.Rotation("Rotation", Rotation);
 	Changed |= Visitor.Scale("Scale", Scale);
 

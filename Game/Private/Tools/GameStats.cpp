@@ -10,13 +10,14 @@ namespace GameStats
 struct
 {
 	bool HasCamera = false;
-	float3 CamPos = {};
+	double3 CamPos = {};
+	double3 Origin = {};
 	float3 CamForward = {};
 
 	uint32_t NumPrimitives = 0;
 } G;
 
-void UpdateCamera(const CameraInfo_s* Camera)
+void UpdateCamera(const CameraInfo_s* Camera, const double3& Origin)
 {
 	if (!Camera)
 	{
@@ -25,7 +26,8 @@ void UpdateCamera(const CameraInfo_s* Camera)
 	}
 
 	G.HasCamera = true;
-	G.CamPos = Camera->Position;
+	G.CamPos = Origin + double3(Camera->Position);
+	G.Origin = Origin;
 	G.CamForward = Camera->Forward;
 }
 
@@ -43,6 +45,7 @@ void DrawGameStatsWindow(bool* Open)
 		{
 			ImGui::Text("Cam Pos: %.1f, %.1f, %.1f", G.CamPos.x, G.CamPos.y, G.CamPos.z);
 			ImGui::Text("Cam Dir: %.1f, %.1f, %.1f", G.CamForward.x, G.CamForward.y, G.CamForward.z);
+			ImGui::Text("Origin: %.1f, %.1f, %.1f", G.Origin.x, G.Origin.y, G.Origin.z);
 		}
 
 		ImGui::Text("Prims Drawn: %d", G.NumPrimitives);

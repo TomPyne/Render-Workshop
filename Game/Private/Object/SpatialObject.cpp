@@ -2,6 +2,7 @@
 
 #include "Object/PropertyVisitor.h"
 #include "Object/SpatialObjectComponent.h"
+#include "Space/Space.h"
 #include "Utility/SharedPtr.h"
 
 #include <Shared/Logging/Logging.h>
@@ -16,7 +17,12 @@ void SpatialObject_c::VisitProperties(PropertyVisitor_c& Visitor)
 {
 	Super::VisitProperties(Visitor);
 
-	if (VisitTransformProperties(Visitor, Transform) && !Visitor.IsLoading())
+	// Positions are true unless attached. Loading has no parent yet, and the level applies the origin afterwards.
+	const Space_c* const Space = GetSpace();
+	const bool UseOrigin = Space && !GetParent() && !Visitor.IsLoading();
+	const double3 Origin = UseOrigin ? Space->GetOrigin() : double3(0.0);
+
+	if (VisitTransformProperties(Visitor, Transform, Origin) && !Visitor.IsLoading())
 	{
 		ShiftRemainder = float3(0.0f);
 		NotifyComponentsTransformed();

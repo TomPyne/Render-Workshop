@@ -49,7 +49,8 @@ public:
 };
 
 // Visits Position, Rotation and Scale. Returns true if any changed, and Transform is already updated.
-bool VisitTransformProperties(PropertyVisitor_c& Visitor, Transform_s& Transform);
+// The visitor sees Position with Origin added.
+bool VisitTransformProperties(PropertyVisitor_c& Visitor, Transform_s& Transform, const double3& Origin = double3(0.0));
 
 class JsonReadVisitor_c : public PropertyVisitor_c
 {

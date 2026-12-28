@@ -201,7 +201,7 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	if (!PrimaryCamera)
 		return;
 
-	GameStats::UpdateCamera(PrimaryCamera);
+	GameStats::UpdateCamera(PrimaryCamera, Space->GetOrigin());
 
 	CollectorFlags_e CollectorFlags = CollectorFlags_e::DISTANCE_FIELD_INSTANCES;
 
