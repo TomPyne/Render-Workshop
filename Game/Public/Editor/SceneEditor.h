@@ -3,6 +3,8 @@
 #include "Editor/ImGuiPropertyVisitor.h"
 #include "Rendering/IRenderable.h"
 
+#include <SurfMath.h>
+
 #include <memory>
 
 class Object_c;
@@ -55,6 +57,9 @@ private:
 	GizmoOperation_e GizmoOperation = GizmoOperation_e::Translate;
 	bool GizmoLocal = false;
 	bool GizmoSnap = false;
+
+	// The Space's origin when the drag began, as ImGuizmo keeps positions for the whole drag
+	double3 GizmoOrigin = double3(0.0);
 
 	char FilterText[128] = {};
 	bool ShowOutliner = false;

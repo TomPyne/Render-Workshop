@@ -190,10 +190,17 @@ void SceneEditor_c::DrawGizmo(Space_c& Space)
 		}
 	}
 
+	if (!ImGuizmo::IsUsing())
+	{
+		GizmoOrigin = Space.GetOrigin();
+	}
+	const float3 OriginOffset = float3(Space.GetOrigin() - GizmoOrigin);
+
 	// The same matrices as the picking ray, so the handles line up with what the renderer draws
-	const matrix View = Camera->CalculateViewMatrix();
+	const matrix View = MakeMatrixTranslation(-OriginOffset) * Camera->CalculateViewMatrix();
 	const matrix Projection = Camera->CalculateProjectionMatrix();
 	matrix World = Spatial->GetWorldMatrix();
+	World.r[3].xyz += OriginOffset;
 
 	const float TranslateSnap = 0.5f;
 	const float RotateSnapDegrees = 15.0f;
@@ -204,6 +211,8 @@ void SceneEditor_c::DrawGizmo(Space_c& Space)
 	ImGuizmo::SetRect(0.0f, 0.0f, IO.DisplaySize.x, IO.DisplaySize.y);
 	if (ImGuizmo::Manipulate(&View.m[0][0], &Projection.m[0][0], ToImGuizmoOperation(GizmoOperation), GizmoLocal ? ImGuizmo::LOCAL : ImGuizmo::WORLD, &World.m[0][0], nullptr, GizmoSnap ? Snap : nullptr))
 	{
+		World.r[3].xyz -= OriginOffset;
+
 		const SpatialObject_c* Parent = Spatial->GetParent();
 		const matrix Local = Parent ? World * InverseMatrix(Parent->GetWorldMatrix()) : World;
 
