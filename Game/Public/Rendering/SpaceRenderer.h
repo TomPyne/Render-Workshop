@@ -94,6 +94,9 @@ protected:
 	matrix PrevViewProjection;
 	bool HasPrevView = false;
 
+	// The Space's origin when it was last drawn, which PrevViewProjection and object motion history are relative to
+	double3 PrevOrigin = double3(0.0);
+
 	ShadowDenoiser_c ShadowDenoiser;
 	SkylightRenderer_c SkylightRenderer;
 

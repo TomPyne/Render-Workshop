@@ -46,7 +46,8 @@ bool MakeObjectUniforms(const matrix& WorldMatrix, const matrix& PrevWorldMatrix
 struct ObjectMotionHistory_s
 {
 	// Returns last frame's world matrix, or the current one if the object was not drawn last frame or was reset
-	const matrix& Update(const matrix& WorldMatrix, uint64_t FrameIndex, bool Reset);
+	// OriginShift is how far the Space's origin moved since then, and the result is relative to the new one
+	const matrix& Update(const matrix& WorldMatrix, uint64_t FrameIndex, const double3& OriginShift, bool Reset);
 
 private:
 	matrix PrevWorldMatrix;

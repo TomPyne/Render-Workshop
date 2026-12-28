@@ -177,6 +177,18 @@ void SpaceRenderer_c::UnregisterOverlay(IRenderable_c* Overlay)
 	std::erase(Overlays, Overlay);
 }
 
+// Makes a view projection accept positions relative to an origin moved by Shift. In doubles, as large terms cancel.
+static matrix ShiftViewOrigin(const matrix& ViewProjection, const double3& Shift)
+{
+	matrix Shifted = ViewProjection;
+	for (uint32_t Column = 0; Column < 4; Column++)
+	{
+		Shifted.r[3].v[Column] = static_cast<float>(Shift.x * ViewProjection.r[0].v[Column] + Shift.y * ViewProjection.r[1].v[Column]
+			+ Shift.z * ViewProjection.r[2].v[Column] + ViewProjection.r[3].v[Column]);
+	}
+	return Shifted;
+}
+
 void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space_c* Space, rl::CommandListSubmissionGroup& clGroup)
 {
 	if (!Space)
@@ -207,7 +219,10 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 
 	FrameIndex++;	
 
-	SpatialRenderingCollector_s Collector(RGBuilder.GetMainFrameBuffer(), FrameIndex, CollectorFlags);
+	const double3 OriginShift = Space->GetOrigin() - PrevOrigin;
+	PrevOrigin = Space->GetOrigin();
+
+	SpatialRenderingCollector_s Collector(RGBuilder.GetMainFrameBuffer(), FrameIndex, OriginShift, CollectorFlags);
 
 	for (IRenderable_c* Renderable : Scene.GetRenderables())
 	{
@@ -247,6 +262,10 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	{
 		PrevViewProjection = ViewProjection;
 		HasPrevView = true;
+	}
+	else
+	{
+		PrevViewProjection = ShiftViewOrigin(PrevViewProjection, OriginShift);
 	}
 
 	// Nits, the fallback when there is no skylight

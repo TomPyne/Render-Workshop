@@ -116,7 +116,7 @@ void MeshComponent_c::Render(SpatialRenderingCollector_s& Collector)
 		return;
 
 	const matrix& WorldMatrix = GetWorldMatrix();
-	const matrix& PrevWorldMatrix = MotionHistory.Update(WorldMatrix, Collector.FrameIndex, ConsumeMotionReset());
+	const matrix& PrevWorldMatrix = MotionHistory.Update(WorldMatrix, Collector.FrameIndex, Collector.OriginShift, ConsumeMotionReset());
 
 	ObjectUniforms_s Uniforms = {};
 	const bool Mirrored = MakeObjectUniforms(WorldMatrix, PrevWorldMatrix, Uniforms);

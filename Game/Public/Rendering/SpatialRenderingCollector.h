@@ -57,8 +57,9 @@ ENUM_FLAGS(CollectorFlags_e);
 
 struct SpatialRenderingCollector_s
 {
-	SpatialRenderingCollector_s(FrameBuffer_s& InFrameBuffer, uint64_t InFrameIndex, CollectorFlags_e InFlags = CollectorFlags_e::NONE)
+	SpatialRenderingCollector_s(FrameBuffer_s& InFrameBuffer, uint64_t InFrameIndex, const double3& InOriginShift, CollectorFlags_e InFlags = CollectorFlags_e::NONE)
 		: FrameIndex(InFrameIndex)
+		, OriginShift(InOriginShift)
 		, FrameBuffer(InFrameBuffer)
 		, Flags(InFlags)
 	{}
@@ -115,6 +116,7 @@ struct SpatialRenderingCollector_s
 	uint32_t GetNumBatches() const;
 
 	const uint64_t FrameIndex;
+	const double3 OriginShift; // How far the Space's origin moved since the last frame drawn
 	const CollectorFlags_e Flags;
 
 private:

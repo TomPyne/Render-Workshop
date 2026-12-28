@@ -23,13 +23,21 @@ bool MakeObjectUniforms(const matrix& WorldMatrix, const matrix& PrevWorldMatrix
 	return Mirrored;
 }
 
-const matrix& ObjectMotionHistory_s::Update(const matrix& WorldMatrix, uint64_t FrameIndex, bool Reset)
+const matrix& ObjectMotionHistory_s::Update(const matrix& WorldMatrix, uint64_t FrameIndex, const double3& OriginShift, bool Reset)
 {
 	// A second draw in the same frame (another view) must not advance the history
 	if (FrameIndex != LastFrameIndex)
 	{
 		const bool DrawnLastFrame = LastFrameIndex != 0 && LastFrameIndex + 1 == FrameIndex;
-		PrevWorldMatrix = (DrawnLastFrame && !Reset) ? CurrWorldMatrix : WorldMatrix;
+		if (DrawnLastFrame && !Reset)
+		{
+			PrevWorldMatrix = CurrWorldMatrix;
+			PrevWorldMatrix.r[3].xyz = float3(double3(CurrWorldMatrix.r[3].xyz) - OriginShift);
+		}
+		else
+		{
+			PrevWorldMatrix = WorldMatrix;
+		}
 		CurrWorldMatrix = WorldMatrix;
 		LastFrameIndex = FrameIndex;
 	}
