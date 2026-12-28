@@ -55,9 +55,6 @@ void RaytracingScene_s::AddRaytracingBuildPass(RenderGraphBuilder_s& RGBuilder, 
 	if (!ENSUREMSG(SceneDesc.Kind == RenderGraphResourceKind_e::RAYTRACING_SCENE, "AddRaytracingBuildPass needs a handle from ImportRaytracingScene"))
 		return;
 
-	if (!ENSUREMSG(InstanceCount * rl::RaytracingInstanceDescSize <= FrameBuffer_s::MaxAllocSize, "Too many raytracing instances for one FrameBuffer alloc"))
-		return;
-
 	const rl::RaytracingScene_t RTSceneHandle = RTScene.Get();
 
 	if (!rl::PrepareRaytracingSceneBuild(RTScene, InstanceCount))
@@ -77,7 +74,7 @@ void RaytracingScene_s::AddRaytracingBuildPass(RenderGraphBuilder_s& RGBuilder, 
 	}
 
 	FrameBufferAlloc_s InstanceAlloc = {};
-	void* InstanceData = InstanceCount > 0u ? RGBuilder.GetMainFrameBuffer().AllocRaw(InstanceCount * rl::RaytracingInstanceDescSize, InstanceAlloc) : nullptr;
+	void* InstanceData = InstanceCount > 0u ? RGBuilder.GetMainFrameBuffer().AllocDataRaw(InstanceCount * rl::RaytracingInstanceDescSize, InstanceAlloc) : nullptr;
 	rl::WriteRaytracingInstances(RTScene, InstanceData, Instances.data(), InstanceCount);
 
 	RGBuilder.AddPass(RenderGraphPassType_e::RAYTRACING, L"Raytracing Scene Build")
