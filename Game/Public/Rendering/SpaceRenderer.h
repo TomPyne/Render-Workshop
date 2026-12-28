@@ -66,6 +66,9 @@ public:
 	// Gates debug lines and shapes submitted through the collector
 	bool DebugDraw = true;
 
+	// Speed of particles and shader time, 0 freezes them
+	float EffectTimeScale = 1.0f;
+
 	// Rendered after the scene's renderables with debug draw forced on, e.g. editor selection highlights
 	void RegisterOverlay(IRenderable_c* Overlay);
 	void UnregisterOverlay(IRenderable_c* Overlay);
@@ -88,6 +91,7 @@ protected:
 	RenderGraphResourcePool_s RenderGraphResourcePool;
 
 	SurfClock Clock;
+	double EffectSeconds = 0.0; // Total effect time, scaled by EffectTimeScale as it passed
 
 	uint64_t FrameIndex = 0;
 

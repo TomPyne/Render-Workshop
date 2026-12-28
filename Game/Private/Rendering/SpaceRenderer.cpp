@@ -154,6 +154,7 @@ void SpaceRenderer_c::Init()
 	SkylightRenderer.Init();
 
 	Clock = {};
+	EffectSeconds = 0.0;
 
 	G.RaytracingScene.Init();
 
@@ -245,6 +246,8 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	const SkylightOutputs_s Sky = SkylightRenderer.AddPasses(RGBuilder, Scene.GetSkylight(), Skylight);
 
 	Clock.Tick();
+	const float EffectDeltaSeconds = Clock.GetDeltaSeconds() * EffectTimeScale;
+	EffectSeconds += EffectDeltaSeconds;
 
 	Scene.RenderSceneDirty = false;
 
@@ -281,7 +284,7 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	ViewUniforms.ViewProjection = ViewProjection;
 	ViewUniforms.PrevViewProjection = PrevViewProjection;
 	ViewUniforms.CamPos = PrimaryCamera->Position;
-	ViewUniforms.Time = Clock.GetTotalSeconds();
+	ViewUniforms.Time = static_cast<float>(EffectSeconds);
 	ViewUniforms.InvViewportSize = float2(1.0f / Screen.Width, 1.0f / Screen.Height);
 
 	// Same basis as MakeMatrixLookAtLH in CameraInfo_s::CalculateViewMatrix.
@@ -572,7 +575,7 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	});
 
 
-	G.ParticleRenderer.AddPass(RGBuilder, Scene.GetParticleSystems(), LitTexture, SceneDepthTexture, ViewUniformsBuffer, uint2(Screen.Width, Screen.Height), Clock.GetDeltaSeconds(), FrameIndex, OriginShift,
+	G.ParticleRenderer.AddPass(RGBuilder, Scene.GetParticleSystems(), LitTexture, SceneDepthTexture, ViewUniformsBuffer, uint2(Screen.Width, Screen.Height), EffectDeltaSeconds, FrameIndex, OriginShift,
 		GlobalDistanceField, GlobalVolume);
 
 	RenderGraphResourceHandle_t BackBufferTexture = RGBuilder.RefBackBufferTexture(Screen.RenderView->GetCurrentBackBufferTexture(), Screen.RenderView->GetCurrentBackBufferRTV(), rl::ResourceTransitionState::RENDER_TARGET, Screen.RenderView->Width, Screen.RenderView->Height);
@@ -609,7 +612,7 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 		DebugViewInputs.SceneAO = SceneAOTexture;
 		DebugViewInputs.DistanceFieldAO = DistanceFieldAOTexture;
 		DebugViewInputs.Frame = static_cast<uint32_t>(FrameIndex);
-		DebugViewInputs.Time = Clock.GetTotalSeconds();
+		DebugViewInputs.Time = static_cast<float>(EffectSeconds);
 
 		G.DebugViewRenderer.AddPass(RGBuilder, DebugViewMode, DebugViewInputs, BackBufferTexture);
 	}
