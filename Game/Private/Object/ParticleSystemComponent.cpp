@@ -34,3 +34,15 @@ void ParticleSystemComponent_c::PreDestroy()
 	Super::PreDestroy();
 }
 // End ObjectComponent_c interface
+
+// Begin SpatialObjectComponent_c interface
+void ParticleSystemComponent_c::OnTransformed()
+{
+	Super::OnTransformed();
+
+	if (ParticleSystemInfo)
+	{
+		ParticleSystemInfo->Position = GetWorldPosition();
+	}
+}
+// End SpatialObjectComponent_c interface

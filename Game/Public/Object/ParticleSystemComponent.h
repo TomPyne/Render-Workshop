@@ -12,6 +12,10 @@ public:
 	virtual void PreDestroy() override;
 	// End ObjectComponent_c interface
 
+	// Begin SpatialObjectComponent_c interface
+	virtual void OnTransformed() override;
+	// End SpatialObjectComponent_c interface
+
 protected:
 
 	struct ParticleSystemInfo_s* ParticleSystemInfo = nullptr;
