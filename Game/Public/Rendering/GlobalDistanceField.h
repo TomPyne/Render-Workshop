@@ -73,6 +73,9 @@ public:
 	// Snaps the volume around CameraPos and adds the passes that fill it from Scene's instances. Returns the volume texture.
 	RenderGraphResourceHandle_t AddPasses(RenderGraphBuilder_s& RGBuilder, const float3& CameraPos, const DistanceFieldScene_c& Scene);
 
+	// Call when the origin that positions are relative to moves by Shift, before AddPasses. Keeps a frozen volume in place.
+	void ShiftOrigin(const double3& Shift);
+
 	const AABB& GetVolumeBounds() const { return VolumeBounds; }
 	float GetVoxelSize() const { return Settings.Extent / Settings.Resolution; }
 	float GetBand() const { return GetVoxelSize() * Settings.BandVoxels; }

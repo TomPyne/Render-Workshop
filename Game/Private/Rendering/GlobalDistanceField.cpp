@@ -17,6 +17,18 @@ namespace
 
 constexpr uint32_t kMinBufferCapacity = 64;
 
+// Rounds halves up. roundf rounds them away from zero, so moving the origin across the camera could change the result.
+float SnapToVoxel(float Position, float VoxelSize)
+{
+	return floorf(Position / VoxelSize + 0.5f) * VoxelSize;
+}
+
+bool IsWholeVoxels(double Distance, float VoxelSize)
+{
+	const double Voxels = Distance / VoxelSize;
+	return std::abs(Voxels - std::round(Voxels)) < 0.001;
+}
+
 }
 
 void FrameStructuredBuffer_c::Update(const void* Data, uint32_t Count)
@@ -84,7 +96,7 @@ RenderGraphResourceHandle_t GlobalDistanceField_c::AddPasses(RenderGraphBuilder_
 
 	// Snapping to whole voxels keeps the content from swimming as the camera moves
 	const float VoxelSize = GetVoxelSize();
-	const float3 SnappedCentre = float3(roundf(CameraPos.x / VoxelSize), roundf(CameraPos.y / VoxelSize), roundf(CameraPos.z / VoxelSize)) * VoxelSize;
+	const float3 SnappedCentre = float3(SnapToVoxel(CameraPos.x, VoxelSize), SnapToVoxel(CameraPos.y, VoxelSize), SnapToVoxel(CameraPos.z, VoxelSize));
 	const float3 HalfExtent = float3(Settings.Extent * 0.5f);
 	VolumeBounds = AABB(SnappedCentre - HalfExtent, SnappedCentre + HalfExtent);
 
@@ -159,6 +171,18 @@ RenderGraphResourceHandle_t GlobalDistanceField_c::AddPasses(RenderGraphBuilder_
 	});
 
 	return VolumeTexture;
+}
+
+void GlobalDistanceField_c::ShiftOrigin(const double3& Shift)
+{
+	if (!Volume || Shift == double3(0.0))
+		return;
+
+	VolumeBounds = AABB(VolumeBounds.mins - float3(Shift), VolumeBounds.maxs - float3(Shift));
+
+	const float VoxelSize = GetVoxelSize();
+	const bool Aligned = IsWholeVoxels(Shift.x, VoxelSize) && IsWholeVoxels(Shift.y, VoxelSize) && IsWholeVoxels(Shift.z, VoxelSize);
+	CLOGWARNING(!Aligned && !Settings.Freeze, "[GlobalDistanceField] The origin moved by a fraction of a %.3fm voxel, so distance field lighting may flicker", VoxelSize);
 }
 
 void GlobalDistanceField_c::BinInstances(const DistanceFieldScene_c& Scene)

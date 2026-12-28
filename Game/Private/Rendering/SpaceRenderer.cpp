@@ -221,6 +221,7 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 
 	const double3 OriginShift = Space->GetOrigin() - PrevOrigin;
 	PrevOrigin = Space->GetOrigin();
+	GlobalDistanceField.ShiftOrigin(OriginShift);
 
 	SpatialRenderingCollector_s Collector(RGBuilder.GetMainFrameBuffer(), FrameIndex, OriginShift, CollectorFlags);
 
