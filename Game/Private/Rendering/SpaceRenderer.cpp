@@ -618,6 +618,9 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 
 	RenderGraph_s Graph = RGBuilder.Build();
 
+	// Distance field instances were updated above, after the app uploaded its buffers
+	rl::UploadBuffers(clGroup.CreateCommandList());
+
 	Graph.Execute(&clGroup);
 
 	PrevViewProjection = ViewProjection;
