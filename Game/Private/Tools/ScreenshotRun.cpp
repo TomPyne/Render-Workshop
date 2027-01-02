@@ -97,13 +97,11 @@ bool ScreenshotRun_c::PlaceCamera(Space_c& Space, DebugCameraObject_c& Camera) c
 
 	Camera.SetPosition(Space.ToDrawnPosition(Position));
 
-	for (CameraComponent_c* Component : Camera.GetComponents<CameraComponent_c>())
+	CameraComponent_c* Component = Camera.GetComponent<CameraComponent_c>();
+	if (Component && Space.GetCamera() != Component)
 	{
-		if (Space.GetCamera() != Component)
-		{
-			Space.PopCameraComponent(Component);
-			Space.PushCameraComponent(Component);
-		}
+		Space.PopCameraComponent(Component);
+		Space.PushCameraComponent(Component);
 	}
 
 	return true;

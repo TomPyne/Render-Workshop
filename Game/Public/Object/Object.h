@@ -103,7 +103,7 @@ public:
 	ComponentType* GetComponent()
 	{
 		ComponentType* Found = nullptr;
-		ForEachComponentType([&Found](ComponentType* Component)
+		ForEachComponentType<ComponentType>([&Found](ComponentType* Component)
 		{
 			Found = Component;
 			return false;
