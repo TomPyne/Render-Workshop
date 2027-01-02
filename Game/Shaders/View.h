@@ -18,6 +18,6 @@ struct ViewUniforms_s
     float3 CamUp;
     float Pad2;
 
-    float3 WorldPatternOrigin;
-    float WorldPatternBlockSize;
+    float3 LargeWorldOrigin;
+    float LargeWorldBlockSize;
 };

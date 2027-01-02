@@ -86,15 +86,15 @@ struct SpaceViewUniforms_s
 	float3 CamUp;
 	float Pad2;
 
-	float3 WorldPatternOrigin;
-	float WorldPatternBlockSize;
+	float3 LargeWorldOrigin;
+	float LargeWorldBlockSize;
 };
 
-static constexpr double WorldPatternBlockSize = 4096.0; // Placeholder
+static constexpr double LargeWorldBlockSize = 4096.0; // Placeholder
 
 static float GetBlockFraction(double Position)
 {
-	const double Blocks = Position / WorldPatternBlockSize;
+	const double Blocks = Position / LargeWorldBlockSize;
 	return static_cast<float>(Blocks - std::floor(Blocks));
 }
 
@@ -307,8 +307,8 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	ViewUniforms.PreExposure = kPreExposure;
 
 	const double3& Origin = Space->GetOrigin();
-	ViewUniforms.WorldPatternOrigin = float3(GetBlockFraction(Origin.x), GetBlockFraction(Origin.y), GetBlockFraction(Origin.z));
-	ViewUniforms.WorldPatternBlockSize = static_cast<float>(WorldPatternBlockSize);
+	ViewUniforms.LargeWorldOrigin = float3(GetBlockFraction(Origin.x), GetBlockFraction(Origin.y), GetBlockFraction(Origin.z));
+	ViewUniforms.LargeWorldBlockSize = static_cast<float>(LargeWorldBlockSize);
 
 	FrameBufferAlloc_s ViewUniformsBuffer = RGBuilder.Alloc(ViewUniforms);
 
