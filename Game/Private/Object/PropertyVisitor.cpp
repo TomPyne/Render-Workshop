@@ -5,7 +5,6 @@
 #include <Shared/FileUtils/JsonHelpers.h>
 #include <Shared/FileUtils/JsonValue.h>
 
-// Far from zero a float rounds to a few millimetres, so an axis that wasn't edited keeps its exact value
 static float ApplyPositionEdit(float Position, float Shown, float Edited, double Origin)
 {
 	return Edited == Shown ? Position : static_cast<float>(static_cast<double>(Edited) - Origin);

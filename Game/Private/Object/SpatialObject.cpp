@@ -17,7 +17,6 @@ void SpatialObject_c::VisitProperties(PropertyVisitor_c& Visitor)
 {
 	Super::VisitProperties(Visitor);
 
-	// Positions are true unless attached. Loading has no parent yet, and the level applies the origin afterwards.
 	const Space_c* const Space = GetSpace();
 	const bool UseOrigin = Space && !GetParent() && !Visitor.IsLoading();
 	const double3 Origin = UseOrigin ? Space->GetOrigin() : double3(0.0);
