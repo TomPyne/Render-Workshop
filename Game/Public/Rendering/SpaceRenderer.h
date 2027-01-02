@@ -69,6 +69,8 @@ public:
 	// Speed of particles and shader time, 0 freezes them
 	float EffectTimeScale = 1.0f;
 
+	float FixedEffectStepSeconds = 0.0f;
+
 	// Rendered after the scene's renderables with debug draw forced on, e.g. editor selection highlights
 	void RegisterOverlay(IRenderable_c* Overlay);
 	void UnregisterOverlay(IRenderable_c* Overlay);

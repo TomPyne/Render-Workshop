@@ -66,4 +66,8 @@ protected:
 	std::shared_ptr<class DebugCameraObject_c> DefaultCamera = nullptr;
 
 	std::unique_ptr<class SceneEditor_c> SceneEditor;
+
+private:
+	std::unique_ptr<class ScreenshotRun_c> ScreenshotRun;
+	bool ScreenshotCameraPlaced = false;
 };

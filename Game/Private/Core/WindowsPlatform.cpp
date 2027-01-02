@@ -1,6 +1,7 @@
 #include "Core/WindowsPlatform.h"
 
 #include "Core/GameApp.h"
+#include "Tools/ScreenshotRun.h"
 #include <Shared/CommandLine/CommandLine.h>
 #include <Shared/Logging/Logging.h>
 #include <Windows.h>
@@ -24,7 +25,7 @@ int WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
 	WNDCLASSEX wc = { sizeof(WNDCLASSEX), CS_CLASSDC, WndProc, 0L, 0L, GetModuleHandle(NULL), NULL, NULL, NULL, NULL, WindowTitle, NULL };
 	::RegisterClassEx(&wc);
 
-	if (Windowed)
+	if (Windowed || ScreenshotRun_c::IsRequested())
 	{
 		RECT WindowRect = { 0, 0, WindowWidth.Get() > 0 ? WindowWidth.Get() : Width, WindowHeight.Get() > 0 ? WindowHeight.Get() : Height };
 		::AdjustWindowRect(&WindowRect, WS_OVERLAPPEDWINDOW, FALSE);
@@ -54,7 +55,7 @@ int WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
 	::GetClientRect(GMainWindowHandle, &ClientRect);
 	GApp->Resize(ClientRect.right - ClientRect.left, ClientRect.bottom - ClientRect.top);
 
-	if (NoFocus)
+	if (NoFocus || ScreenshotRun_c::IsRequested())
 	{
 		::SetWindowPos(GMainWindowHandle, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 	}
@@ -122,7 +123,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			return 0;
 		break;
 	case WM_DESTROY:
-		::PostQuitMessage(0);
+		::PostQuitMessage(ScreenshotRun_c::IsRequested() ? 1 : 0);
 		return 0;
 	}
 	return ::DefWindowProc(hWnd, msg, wParam, lParam);

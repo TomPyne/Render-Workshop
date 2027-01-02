@@ -259,7 +259,8 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	const SkylightOutputs_s Sky = SkylightRenderer.AddPasses(RGBuilder, Scene.GetSkylight(), Skylight);
 
 	Clock.Tick();
-	const float EffectDeltaSeconds = Clock.GetDeltaSeconds() * EffectTimeScale;
+	const float EffectStepSeconds = FixedEffectStepSeconds > 0.0f ? FixedEffectStepSeconds : Clock.GetDeltaSeconds();
+	const float EffectDeltaSeconds = EffectStepSeconds * EffectTimeScale;
 	EffectSeconds += EffectDeltaSeconds;
 
 	Scene.RenderSceneDirty = false;

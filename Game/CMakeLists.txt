@@ -128,6 +128,8 @@ set(
 	"Public/Tools/LightingViewer.h"
 	"Private/Tools/PerfStats.cpp"
 	"Public/Tools/PerfStats.h"
+	"Private/Tools/ScreenshotRun.cpp"
+	"Public/Tools/ScreenshotRun.h"
 	"Public/Utility/SharedPtr.h"
 	"Public/Utility/Transform.h"
 )

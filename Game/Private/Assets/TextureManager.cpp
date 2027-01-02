@@ -10,6 +10,7 @@
 #include <Shared/Logging/Logging.h>
 #include <Graphics/TextureUtils/DDSTextureLoader.h>
 
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <unordered_map>
@@ -19,6 +20,8 @@
 
 #define TEXTURE_ASSET_VERSION_INITIAL 1
 #define TEXTURE_ASSET_VERSION_CURRENT TEXTURE_ASSET_VERSION_INITIAL
+
+static std::atomic<uint32_t> PendingLoads = 0;
 
 namespace TextureManager
 {
@@ -686,7 +689,7 @@ std::shared_ptr<Texture_s> RequestTexture(const JsonValue_s& Data, bool ErrorTex
     // Fetched here as the job must not touch the asset manager
     std::shared_ptr<Texture_s> Fallback = UseFallback ? RequestErrorTexture() : nullptr;
 
-    auto LoadJob = [NewTexture, Request = std::move(Request), Fallback = std::move(Fallback)]()
+    auto Load = [NewTexture, Request = std::move(Request), Fallback = std::move(Fallback)]()
     {
         if (!BuildTexture(Request, *NewTexture))
         {
@@ -705,6 +708,14 @@ std::shared_ptr<Texture_s> RequestTexture(const JsonValue_s& Data, bool ErrorTex
         NewTexture->Ready.store(true, std::memory_order_release);
     };
 
+    PendingLoads.fetch_add(1);
+    auto LoadJob = [Load = std::move(Load)]()
+    {
+        Load();
+        PendingLoads.fetch_sub(1);
+        PendingLoads.notify_all();
+    };
+
     if (Blocking)
     {
         JobWaitOrHelp(JobSubmit(std::move(LoadJob), "LoadTexture"));
@@ -715,6 +726,14 @@ std::shared_ptr<Texture_s> RequestTexture(const JsonValue_s& Data, bool ErrorTex
     }
 
     return NewTexture;
+}
+
+void WaitForLoads()
+{
+    while (const uint32_t Pending = PendingLoads.load())
+    {
+        PendingLoads.wait(Pending);
+    }
 }
 
 }

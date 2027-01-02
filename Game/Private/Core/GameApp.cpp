@@ -20,6 +20,7 @@
 #include "Game/Private/Rendering/Materials/BRDFMaterial.h"
 #include "Space/Space.h"
 #include "Tools/PerfStats.h"
+#include "Tools/ScreenshotRun.h"
 
 
 #include <RenderImGui/imgui/imgui.h>
@@ -29,6 +30,7 @@
 #include <Render/Render.h>
 #include <Shared/FileUtils/PathUtils.h>
 #include <Shared/Jobs/JobSystem.h>
+#include <Shared/Logging/Logging.h>
 #include <Shared/StringUtils/StringUtils.h>
 
 static CommandLineValue_c<std::string> DefaultLevel("DefaultLevel", "", "Startup level");
@@ -45,6 +47,12 @@ GameApp_c::~GameApp_c()
 
 bool GameApp_c::Init()
 {
+	if (ScreenshotRun_c::IsRequested())
+	{
+		LoggingEnableConsole(true);
+		ScreenshotRun = std::make_unique<ScreenshotRun_c>();
+	}
+
 	// First so Shutdown is always balanced, it runs even when Init fails
 	JobSystemInit({ .ReservedThreads = 1 });
 
@@ -88,7 +96,18 @@ void GameApp_c::Main()
 {
 	PreUpdate();
 
-	const float DeltaSeconds = Clock.GetDeltaSeconds();
+	if (ScreenshotRun)
+	{
+		if (!ScreenshotCameraPlaced && !ScreenshotRun->PlaceCamera(*Space, *DefaultCamera))
+		{
+			RequestExit(1);
+			return;
+		}
+		ScreenshotCameraPlaced = true;
+		ScreenshotRun->BeginFrame();
+	}
+
+	const float DeltaSeconds = ScreenshotRun ? ScreenshotRun_c::StepSeconds : Clock.GetDeltaSeconds();
 	PerfStats::RecordFrame(DeltaSeconds);
 
 	PerfStats::BeginUpdate();
@@ -152,6 +171,12 @@ void GameApp_c::Load()
 	SpaceRenderer = CreateSpaceRenderer();
 	SpaceRenderer->Init();
 	SpaceRenderer->RegisterOverlay(SceneEditor.get());
+
+	if (ScreenshotRun)
+	{
+		SpaceRenderer->FixedEffectStepSeconds = ScreenshotRun_c::StepSeconds;
+		SpaceRenderer->DebugDraw = ScreenshotRun->ShowsUI();
+	}
 
 	AssetManager->Init();
 
@@ -242,7 +267,10 @@ void GameApp_c::Render()
 
 	PostCL->SetRenderTargets(&BackBufferRtv, 1, rl::DepthStencilView_t::INVALID);
 
-	ImGui_ImplRender_RenderDrawData(FrameData, ImGui::GetDrawData(), PostCL);
+	if (!ScreenshotRun || ScreenshotRun->ShowsUI())
+	{
+		ImGui_ImplRender_RenderDrawData(FrameData, ImGui::GetDrawData(), PostCL);
+	}
 
 	ImGui_ImplRender_ReleaseFrameData(FrameData);
 
@@ -251,6 +279,12 @@ void GameApp_c::Render()
 	CLGroup.Submit();
 
 	rl::Render_EndFrame();
+
+	if (ScreenshotRun && ScreenshotRun->IsLastFrame())
+	{
+		const bool Saved = ScreenshotRun->Save(MainRenderView->GetCurrentBackBufferTexture(), rl::ResourceTransitionState::PRESENT);
+		RequestExit(Saved ? 0 : 1);
+	}
 
 	MainRenderView->Present(true);
 }
