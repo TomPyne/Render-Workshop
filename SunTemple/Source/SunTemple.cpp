@@ -12,8 +12,8 @@ int main(int argc, char* argv[])
 
     GApp = new SunTempleApp_c();
 
-    WindowsPlatformMain("Sun Temple", 1280, 800);
+    const int ExitCode = WindowsPlatformMain("Sun Temple", 1280, 800);
 
     delete GApp;
-    return 0;
+    return ExitCode;
 }

@@ -1,4 +1,5 @@
 #pragma once
 
-void WindowsPlatformMain(const char* WindowTitle, int Width, int Height);
+int WindowsPlatformMain(const char* WindowTitle, int Width, int Height);
+void RequestExit(int ExitCode);
 void* GetMainWindowHandle();

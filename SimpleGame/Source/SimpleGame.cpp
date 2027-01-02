@@ -12,8 +12,8 @@ int main(int argc, char* argv[])
 
     GApp = new SimpleGameApp_c();
 
-    WindowsPlatformMain("Simple Game", 1280, 800);
+    const int ExitCode = WindowsPlatformMain("Simple Game", 1280, 800);
 
     delete GApp;
-    return 0;
+    return ExitCode;
 }

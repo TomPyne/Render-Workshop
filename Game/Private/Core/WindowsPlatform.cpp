@@ -13,12 +13,13 @@ static bool bAppInitialised = false;
 static CommandLineSwitch_c Windowed("windowed", "Run in a window instead of borderless fullscreen");
 static CommandLineValue_c<int> WindowWidth("windowwidth", 0, "Windowed client width, 0 uses the app default");
 static CommandLineValue_c<int> WindowHeight("windowheight", 0, "Windowed client height, 0 uses the app default");
+static CommandLineSwitch_c NoFocus("nofocus", "Open behind other windows without taking focus");
 
 LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-void WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
+int WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
 {
 	if (!GApp)
-		return;
+		return 1;
 
 	WNDCLASSEX wc = { sizeof(WNDCLASSEX), CS_CLASSDC, WndProc, 0L, 0L, GetModuleHandle(NULL), NULL, NULL, NULL, NULL, WindowTitle, NULL };
 	::RegisterClassEx(&wc);
@@ -44,7 +45,7 @@ void WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
 		GApp->Shutdown();
 		::DestroyWindow(GMainWindowHandle);
 		::UnregisterClass(wc.lpszClassName, wc.hInstance);
-		return;
+		return 1;
 	}
 
 	bAppInitialised = true;
@@ -53,7 +54,14 @@ void WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
 	::GetClientRect(GMainWindowHandle, &ClientRect);
 	GApp->Resize(ClientRect.right - ClientRect.left, ClientRect.bottom - ClientRect.top);
 
-	::ShowWindow(GMainWindowHandle, SW_SHOWDEFAULT);
+	if (NoFocus)
+	{
+		::SetWindowPos(GMainWindowHandle, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+	}
+	else
+	{
+		::ShowWindow(GMainWindowHandle, SW_SHOWDEFAULT);
+	}
 	::UpdateWindow(GMainWindowHandle);
 
 	GApp->Load();
@@ -74,9 +82,18 @@ void WindowsPlatformMain(const char* WindowTitle, int Width, int Height)
 		GApp->Main();
 	}
 
+	const int ExitCode = static_cast<int>(msg.wParam);
+
 	GApp->Shutdown();
 	::DestroyWindow(GMainWindowHandle);
 	::UnregisterClass(wc.lpszClassName, wc.hInstance);
+
+	return ExitCode;
+}
+
+void RequestExit(int ExitCode)
+{
+	::PostQuitMessage(ExitCode);
 }
 
 void* GetMainWindowHandle()

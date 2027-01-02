@@ -13,8 +13,8 @@ int main(int argc, char* argv[])
 
 	GApp = new GameMain_c();
 
-	WindowsPlatformMain(SURF_GAME_NAME, 1280, 720);
+	const int ExitCode = WindowsPlatformMain(SURF_GAME_NAME, 1280, 720);
 
 	delete GApp;
-	return 0;
+	return ExitCode;
 }
