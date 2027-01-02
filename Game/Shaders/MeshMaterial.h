@@ -4,6 +4,7 @@
 
 #include "Model.h"
 #include "View.h"
+#include "WorldPattern.h"
 #include "DrawConstants.h"
 
 DRAW_CONSTANTS(DynamicUniforms_s, c_Dynamic);

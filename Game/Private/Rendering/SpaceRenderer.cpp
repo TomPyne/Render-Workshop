@@ -26,6 +26,8 @@
 
 #include <SurfMath.h>
 
+#include <cmath>
+
 // TODO: Move to private pimpl to avoid global/static refs
 static struct SpaceRendererPrivate_s
 {
@@ -83,7 +85,18 @@ struct SpaceViewUniforms_s
 
 	float3 CamUp;
 	float Pad2;
+
+	float3 WorldPatternOrigin;
+	float WorldPatternBlockSize;
 };
+
+static constexpr double WorldPatternBlockSize = 4096.0; // Placeholder
+
+static float GetBlockFraction(double Position)
+{
+	const double Blocks = Position / WorldPatternBlockSize;
+	return static_cast<float>(Blocks - std::floor(Blocks));
+}
 
 void SpaceRenderer_c::Init()
 {
@@ -292,6 +305,10 @@ void SpaceRenderer_c::RenderSpace(const SpaceRendererScreenInfo_s& Screen, Space
 	ViewUniforms.CamRight = Normalize(Cross(float3(0.0f, 1.0f, 0.0f), CamForward));
 	ViewUniforms.CamUp = Cross(CamForward, ViewUniforms.CamRight);
 	ViewUniforms.PreExposure = kPreExposure;
+
+	const double3& Origin = Space->GetOrigin();
+	ViewUniforms.WorldPatternOrigin = float3(GetBlockFraction(Origin.x), GetBlockFraction(Origin.y), GetBlockFraction(Origin.z));
+	ViewUniforms.WorldPatternBlockSize = static_cast<float>(WorldPatternBlockSize);
 
 	FrameBufferAlloc_s ViewUniformsBuffer = RGBuilder.Alloc(ViewUniforms);
 
